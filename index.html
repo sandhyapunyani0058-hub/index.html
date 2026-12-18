@@ -1,1421 +1,470 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Punnu Rajpal — Secret World Quiz</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+<title>OPERATION PUNNU 🚀</title>
+
 <style>
-  :root {
-    --bg-deep: #04050e;
-    --bg-navy: #0a0e29;
-    --bg-purple: #1c0f3d;
-    --neon-cyan: #00f0ff;
-    --neon-purple: #b537f2;
-    --neon-pink: #ff2a85;
-    --neon-gold: #ffd700;
-    --success-green: #00ff88;
-    --error-red: #ff3b5c;
-    --glass-bg: rgba(13, 18, 48, 0.58);
-    --glass-border: rgba(255, 255, 255, 0.14);
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    user-select: none;
-  }
-
-  body {
-    font-family: 'Outfit', sans-serif;
-    min-height: 100vh;
-    overflow: hidden;
-    color: #ffffff;
-    background: linear-gradient(-45deg, #03040b, #0b133b, #230d47, #061838, #03040b);
-    background-size: 400% 400%;
-    animation: gradientShift 16s ease infinite;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-  }
-
-  @keyframes gradientShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
-  /* Ambient Orbs */
-  .orb {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(90px);
-    opacity: 0.45;
-    z-index: 0;
-    pointer-events: none;
-    animation: floatOrb 12s ease-in-out infinite alternate;
-  }
-  .orb-1 {
-    width: 380px;
-    height: 380px;
-    background: var(--neon-purple);
-    top: -10%;
-    left: -8%;
-  }
-  .orb-2 {
-    width: 420px;
-    height: 420px;
-    background: #0066ff;
-    bottom: -15%;
-    right: -10%;
-    animation-delay: -4s;
-  }
-  .orb-3 {
-    width: 260px;
-    height: 260px;
-    background: var(--neon-cyan);
-    top: 45%;
-    left: 60%;
-    opacity: 0.22;
-    animation-delay: -8s;
-  }
-
-  @keyframes floatOrb {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(35px, -30px) scale(1.12); }
-  }
-
-  /* Canvases */
-  #particles-canvas, #fx-canvas {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
-  #particles-canvas { z-index: 1; }
-  #fx-canvas { z-index: 25; }
-
-  /* Ground Track & Running Boy Stage (Behind Card) */
-  .runner-stage {
-    position: fixed;
-    bottom: 6vh;
-    left: 0;
-    width: 100%;
-    height: 190px;
-    z-index: 2;
-    pointer-events: none;
-    overflow: hidden;
-  }
-
-  .ground-line {
-    position: absolute;
-    bottom: 14px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent 0%, rgba(0, 240, 255, 0.35) 30%, rgba(181, 55, 242, 0.5) 70%, transparent 100%);
-    box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
-  }
-
-  .runner-track {
-    position: absolute;
-    bottom: 14px;
-    left: -180px;
-    width: 150px;
-    height: 170px;
-    animation: runAcrossScreen 11s linear infinite;
-    will-change: transform;
-  }
-
-  @keyframes runAcrossScreen {
-    0% {
-      transform: translateX(-160px);
-    }
-    100% {
-      transform: translateX(calc(100vw + 180px));
-    }
-  }
-
-  .runner-bob {
-    width: 100%;
-    height: 100%;
-    animation: bodyBounce 0.32s ease-in-out infinite alternate;
-    transform-origin: bottom center;
-  }
-
-  .runner-stage.celebrating .runner-track {
-    animation-duration: 5.5s;
-  }
-  .runner-stage.celebrating .runner-bob {
-    animation: victoryJump 0.45s cubic-bezier(0.28, 0.84, 0.42, 1) infinite alternate;
-  }
-
-  @keyframes bodyBounce {
-    0% { transform: translateY(0px) rotate(4deg); }
-    100% { transform: translateY(-10px) rotate(7deg); }
-  }
-
-  @keyframes victoryJump {
-    0% { transform: translateY(0px) scaleY(0.95); }
-    100% { transform: translateY(-34px) scaleY(1.05); }
-  }
-
-  /* Cartoon Boy SVG Limb Animations */
-  .boy-leg-back {
-    transform-origin: 72px 104px;
-    animation: swingLegBack 0.32s ease-in-out infinite alternate;
-  }
-  .boy-leg-front {
-    transform-origin: 76px 104px;
-    animation: swingLegFront 0.32s ease-in-out infinite alternate;
-  }
-  .boy-arm-back {
-    transform-origin: 72px 68px;
-    animation: swingArmBack 0.32s ease-in-out infinite alternate;
-  }
-  .boy-arm-front {
-    transform-origin: 76px 68px;
-    animation: swingArmFront 0.32s ease-in-out infinite alternate;
-  }
-  .boy-cape {
-    transform-origin: 65px 62px;
-    animation: flutterCape 0.28s ease-in-out infinite alternate;
-  }
-  .boy-hair {
-    transform-origin: 75px 30px;
-    animation: hairBounce 0.32s ease-in-out infinite alternate;
-  }
-
-  .runner-stage.celebrating .boy-arm-front,
-  .runner-stage.celebrating .boy-arm-back {
-    animation: cheerArms 0.25s ease-in-out infinite alternate;
-  }
-
-  @keyframes swingLegFront {
-    0% { transform: rotate(-42deg); }
-    100% { transform: rotate(44deg); }
-  }
-  @keyframes swingLegBack {
-    0% { transform: rotate(44deg); }
-    100% { transform: rotate(-42deg); }
-  }
-  @keyframes swingArmFront {
-    0% { transform: rotate(48deg); }
-    100% { transform: rotate(-46deg); }
-  }
-  @keyframes swingArmBack {
-    0% { transform: rotate(-46deg); }
-    100% { transform: rotate(48deg); }
-  }
-  @keyframes cheerArms {
-    0% { transform: rotate(-135deg); }
-    100% { transform: rotate(-165deg); }
-  }
-  @keyframes flutterCape {
-    0% { transform: rotate(0deg) scaleX(1); }
-    100% { transform: rotate(10deg) scaleX(1.08); }
-  }
-  @keyframes hairBounce {
-    0% { transform: rotate(-2deg); }
-    100% { transform: rotate(5deg); }
-  }
-
-  /* Speed dust particles behind boy */
-  .dust-puff {
-    animation: dustFade 0.64s ease-out infinite;
-  }
-  @keyframes dustFade {
-    0% { opacity: 0.7; transform: translate(0, 0) scale(0.6); }
-    100% { opacity: 0; transform: translate(-28px, -10px) scale(1.5); }
-  }
-
-  /* Top Controls (Audio & Step Indicator) */
-  .top-bar {
-    position: fixed;
-    top: 22px;
-    left: 24px;
-    right: 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 30;
-    pointer-events: none;
-  }
-
-  .brand-pill {
-    pointer-events: auto;
-    background: rgba(10, 14, 41, 0.65);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(0, 240, 255, 0.28);
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--neon-cyan);
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .pulse-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--neon-cyan);
-    box-shadow: 0 0 10px var(--neon-cyan);
-    animation: pulseDot 1.5s infinite;
-  }
-
-  @keyframes pulseDot {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.5); opacity: 0.5; }
-  }
-
-  .sound-btn {
-    pointer-events: auto;
-    background: rgba(15, 20, 52, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #fff;
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.25rem;
-    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  }
-
-  .sound-btn:hover {
-    transform: scale(1.1);
-    border-color: var(--neon-cyan);
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
-  }
-
-  .sound-btn.muted {
-    opacity: 0.6;
-    border-color: rgba(255, 59, 92, 0.4);
-  }
-
-  /* Main Container & Glass Cards */
-  .main-wrapper {
-    position: relative;
-    z-index: 10;
-    width: 100%;
-    max-width: 660px;
-    padding: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .screen {
-    display: none;
-    width: 100%;
-    opacity: 0;
-    transform: translateY(28px) scale(0.96);
-    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .screen.active {
-    display: block;
-  }
-
-  .screen.visible {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  .glass-card {
-    position: relative;
-    background: var(--glass-bg);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border-radius: 30px;
-    padding: 44px 36px;
-    text-align: center;
-    border: 1px solid var(--glass-border);
-    box-shadow:
-      0 25px 60px rgba(0, 0, 0, 0.65),
-      inset 0 1px 1px rgba(255, 255, 255, 0.2),
-      0 0 35px rgba(0, 240, 255, 0.14);
-    overflow: hidden;
-  }
-
-  /* Animated Neon Border Glow */
-  .glass-card::before {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    border-radius: 32px;
-    padding: 2px;
-    background: linear-gradient(125deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink), var(--neon-cyan));
-    background-size: 300% 300%;
-    animation: borderFlow 6s linear infinite;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    opacity: 0.75;
-  }
-
-  @keyframes borderFlow {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-
-  /* Intro Screen Typography */
-  .intro-badge {
-    display: inline-block;
-    padding: 6px 16px;
-    border-radius: 999px;
-    background: rgba(181, 55, 242, 0.2);
-    border: 1px solid rgba(181, 55, 242, 0.5);
-    color: #e4b5ff;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-    animation: fadeInDown 0.8s ease forwards;
-  }
-
-  .hero-title {
-    font-family: 'Fredoka', 'Outfit', sans-serif;
-    font-size: clamp(2.8rem, 8vw, 4.7rem);
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: 2px;
-    background: linear-gradient(135deg, #ffffff 10%, var(--neon-cyan) 48%, #d96bff 85%, #ffffff 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 24px rgba(0, 240, 255, 0.45));
-    animation: titleShine 4s linear infinite, heroPop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    margin-bottom: 14px;
-  }
-
-  @keyframes titleShine {
-    to { background-position: 200% center; }
-  }
-
-  @keyframes heroPop {
-    0% { opacity: 0; transform: scale(0.82) translateY(15px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
-  }
-
-  .hero-subtitle {
-    font-size: clamp(1.1rem, 3vw, 1.4rem);
-    font-weight: 400;
-    color: #cbd5f5;
-    margin-bottom: 34px;
-    letter-spacing: 0.4px;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-  }
-
-  /* Progress Bar inside Quiz */
-  .progress-wrap {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-
-  .step-tag {
-    font-size: 0.82rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1.4px;
-    color: var(--neon-cyan);
-    white-space: nowrap;
-  }
-
-  .progress-track {
-    flex: 1;
-    height: 8px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .progress-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
-    box-shadow: 0 0 12px var(--neon-cyan);
-    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* Question Styling */
-  .question-title {
-    font-family: 'Fredoka', 'Outfit', sans-serif;
-    font-size: clamp(1.65rem, 4.5vw, 2.3rem);
-    font-weight: 600;
-    color: #ffffff;
-    margin-bottom: 26px;
-    line-height: 1.25;
-    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-  }
-
-  .input-group {
-    position: relative;
-    margin-bottom: 22px;
-  }
-
-  .neon-input {
-    width: 100%;
-    padding: 18px 24px;
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.15rem;
-    font-weight: 600;
-    color: #ffffff;
-    background: rgba(6, 10, 30, 0.72);
-    border: 2px solid rgba(0, 240, 255, 0.32);
-    border-radius: 18px;
-    outline: none;
-    text-align: center;
-    transition: all 0.3s ease;
-    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
-    user-select: text;
-  }
-
-  .neon-input::placeholder {
-    color: rgba(186, 199, 235, 0.52);
-    font-weight: 400;
-  }
-
-  .neon-input:focus {
-    border-color: var(--neon-cyan);
-    background: rgba(10, 16, 46, 0.9);
-    box-shadow:
-      0 0 25px rgba(0, 240, 255, 0.3),
-      inset 0 2px 10px rgba(0, 0, 0, 0.45);
-    transform: translateY(-1px);
-  }
-
-  .neon-input.input-error {
-    border-color: var(--error-red);
-    box-shadow: 0 0 25px rgba(255, 59, 92, 0.45);
-  }
-
-  .neon-input.input-success {
-    border-color: var(--success-green);
-    box-shadow: 0 0 25px rgba(0, 255, 136, 0.45);
-  }
-
-  /* Buttons */
-  .btn-primary {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 17px 40px;
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.15rem;
-    font-weight: 800;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: #040614;
-    background: linear-gradient(135deg, var(--neon-cyan) 0%, #6df7ff 50%, #b967ff 100%);
-    background-size: 200% auto;
-    border: none;
-    border-radius: 999px;
-    cursor: pointer;
-    box-shadow:
-      0 10px 30px rgba(0, 240, 255, 0.4),
-      0 0 18px rgba(181, 55, 242, 0.35);
-    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    overflow: hidden;
-  }
-
-  .btn-primary:hover {
-    background-position: right center;
-    transform: translateY(-3px) scale(1.04);
-    box-shadow:
-      0 16px 38px rgba(0, 240, 255, 0.6),
-      0 0 28px rgba(181, 55, 242, 0.55);
-  }
-
-  .btn-primary:active {
-    transform: translateY(1px) scale(0.98);
-  }
-
-  .btn-primary:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-    transform: none;
-  }
-
-  /* Feedback Messages */
-  .feedback-box {
-    min-height: 54px;
-    margin-top: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .feedback-msg {
-    display: none;
-    padding: 13px 22px;
-    border-radius: 16px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    width: 100%;
-  }
-
-  .feedback-msg.error {
-    display: block;
-    background: rgba(255, 59, 92, 0.18);
-    border: 1.5px solid var(--error-red);
-    color: #ff8fa3;
-    box-shadow: 0 0 24px rgba(255, 59, 92, 0.3);
-    animation: shakeError 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-  }
-
-  .feedback-msg.success {
-    display: block;
-    background: rgba(0, 255, 136, 0.18);
-    border: 1.5px solid var(--success-green);
-    color: #80ffbf;
-    box-shadow: 0 0 28px rgba(0, 255, 136, 0.35);
-    animation: popSuccess 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  }
-
-  @keyframes shakeError {
-    10%, 90% { transform: translateX(-4px); }
-    20%, 80% { transform: translateX(7px); }
-    30%, 50%, 70% { transform: translateX(-9px); }
-    40%, 60% { transform: translateX(9px); }
-  }
-
-  @keyframes popSuccess {
-    0% { opacity: 0; transform: scale(0.82); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-
-  /* Celebration Screen */
-  .trophy-icon {
-    font-size: 4.2rem;
-    display: inline-block;
-    margin-bottom: 10px;
-    filter: drop-shadow(0 0 24px rgba(255, 215, 0, 0.7));
-    animation: trophyFloat 2s ease-in-out infinite alternate;
-  }
-
-  @keyframes trophyFloat {
-    0% { transform: translateY(0) rotate(-4deg) scale(1); }
-    100% { transform: translateY(-10px) rotate(4deg) scale(1.08); }
-  }
-
-  .congrats-title {
-    font-family: 'Fredoka', 'Outfit', sans-serif;
-    font-size: clamp(2.1rem, 6vw, 3.3rem);
-    font-weight: 700;
-    background: linear-gradient(135deg, #fff59d, var(--neon-gold), #ff8a00, #fff59d);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: titleShine 3s linear infinite;
-    filter: drop-shadow(0 0 18px rgba(255, 215, 0, 0.4));
-    margin-bottom: 10px;
-  }
-
-  .congrats-sub {
-    font-size: clamp(1.15rem, 3.2vw, 1.45rem);
-    color: #e2e8ff;
-    font-weight: 500;
-    margin-bottom: 24px;
-  }
-
-  .glowing-name-banner {
-    display: inline-block;
-    padding: 14px 32px;
-    margin-bottom: 30px;
-    border-radius: 20px;
-    background: rgba(0, 240, 255, 0.1);
-    border: 1px solid rgba(0, 240, 255, 0.45);
-    font-family: 'Fredoka', 'Outfit', sans-serif;
-    font-size: clamp(1.5rem, 4.5vw, 2.2rem);
-    font-weight: 700;
-    letter-spacing: 3px;
-    color: #ffffff;
-    text-shadow:
-      0 0 12px var(--neon-cyan),
-      0 0 28px var(--neon-purple),
-      0 0 42px var(--neon-cyan);
-    box-shadow: 0 0 30px rgba(0, 240, 255, 0.25);
-    animation: neonPulse 2.2s ease-in-out infinite alternate;
-  }
-
-  @keyframes neonPulse {
-    0% { box-shadow: 0 0 20px rgba(0, 240, 255, 0.22); transform: scale(1); }
-    100% { box-shadow: 0 0 42px rgba(181, 55, 242, 0.55); transform: scale(1.03); }
-  }
-
-  /* Responsive Adjustments */
-  @media (max-width: 600px) {
-    .glass-card {
-      padding: 34px 22px;
-      border-radius: 24px;
-    }
-    .top-bar {
-      top: 14px;
-      left: 14px;
-      right: 14px;
-    }
-    .brand-pill {
-      font-size: 0.72rem;
-      padding: 6px 12px;
-    }
-    .runner-stage {
-      bottom: 3vh;
-      height: 150px;
-    }
-    .runner-track {
-      width: 120px;
-      height: 136px;
-    }
-    .btn-primary {
-      width: 100%;
-      padding: 16px 24px;
-    }
-  }
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Poppins:wght@400;700;900&display=swap');
+
+*{box-sizing:border-box}
+body{
+ margin:0;
+ overflow:hidden;
+ background:#020611;
+ color:white;
+ font-family:Poppins,sans-serif;
+}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.overlay{
+ position:fixed;inset:0;pointer-events:none;
+ background:radial-gradient(transparent 35%,#0009);
+}
+.header{
+ position:fixed;top:20px;left:25px;right:25px;
+ display:flex;justify-content:space-between;
+ font:700 12px Orbitron;color:#8deaff;
+ letter-spacing:2px;
+}
+.panel{
+ position:fixed;top:50%;left:50%;
+ transform:translate(-50%,-50%);
+ width:min(650px,90%);
+ padding:30px 22px;text-align:center;
+ background:#071528df;
+ border:1px solid #62dfff66;
+ border-radius:25px;
+ backdrop-filter:blur(16px);
+ box-shadow:0 0 60px #00aaff25;
+}
+h1{
+ font:900 clamp(30px,7vw,65px) Orbitron;
+ margin:12px 0;
+}
+h1 span{color:#ffd36a}
+p{color:#c5d7eb;line-height:1.7}
+button{
+ border:0;border-radius:40px;padding:15px 24px;
+ font-weight:900;cursor:pointer;
+ background:linear-gradient(100deg,#53dcff,#a18aff,#ffc36c);
+ color:#06101b;margin:7px;
+ transition:.25s;
+}
+button:hover{transform:scale(1.07)}
+.hidden{display:none}
+#progressBox{
+ position:fixed;bottom:20px;left:20px;
+ width:230px;background:#071528df;
+ padding:13px;border-radius:12px;
+ border:1px solid #ffffff33;font-size:11px;
+}
+#bar{height:5px;background:#51dfff;width:0%;transition:1s}
+#roasts{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:10px;margin:18px 0;
+}
+.roast{
+ padding:13px;background:#172943;
+ border-radius:12px;text-align:left;
+ font-size:12px;
+}
+.roast b{display:block;color:#ffd36a;margin-bottom:6px}
+@media(max-width:500px){
+ #roasts{grid-template-columns:1fr;max-height:32vh;overflow:auto}
+ .panel{padding:22px 14px}
+}
 </style>
 </head>
+
 <body>
+<canvas id="world"></canvas>
+<div class="overlay"></div>
 
-  <!-- Ambient Glowing Background Orbs -->
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
+<div class="header">
+ <span>✦ OPERATION PUNNU</span>
+ <span id="status">SPACE MISSION</span>
+</div>
 
-  <!-- Background Floating Stars & Particles Canvas -->
-  <canvas id="particles-canvas"></canvas>
+<div id="progressBox">
+ MISSION PROGRESS
+ <div style="background:#ffffff22;height:5px;margin-top:8px">
+ <div id="bar"></div></div>
+ <div id="stage">Waiting for launch...</div>
+</div>
 
-  <!-- Foreground Fireworks & Confetti Canvas -->
-  <canvas id="fx-canvas"></canvas>
+<div class="panel" id="intro">
+ <small style="color:#69e7ff;letter-spacing:4px">DEEP SPACE MISSION</small>
+ <h1>FIND THE <span>LEGEND</span></h1>
+ <p>Through the universe, past the stars, into India...
+ One legendary person awaits.</p>
+ <button onclick="startMission()">START MISSION 🚀</button>
+</div>
 
-  <!-- Top Navigation / Sound Controls -->
-  <header class="top-bar">
-    <div class="brand-pill">
-      <span class="pulse-dot"></span>
-      <span>PUNNU RAJPAL • VIP EDITION</span>
-    </div>
-    <button id="sound-toggle" class="sound-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
-      🔊
-    </button>
-  </header>
+<div class="panel hidden" id="india">
+ <h1>HELLO <span>INDIA 🇮🇳</span></h1>
+ <p>Target region detected. The legendary Punnu is somewhere in this fictional universe.</p>
+ <button onclick="enterIndia()">ZOOM INTO INDIA ↓</button>
+</div>
 
-  <!-- Continuous Running Cartoon Boy Character (Behind Card) -->
-  <div id="runner-stage" class="runner-stage" aria-hidden="true">
-    <div class="ground-line"></div>
-    <div class="runner-track">
-      <div class="runner-bob">
-        <svg viewBox="0 0 150 170" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="hoodieGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#00f0ff"/>
-              <stop offset="100%" stop-color="#6c2bd9"/>
-            </linearGradient>
-            <linearGradient id="capeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#ff2a85"/>
-              <stop offset="100%" stop-color="#b537f2"/>
-            </linearGradient>
-            <linearGradient id="shoeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#00f0ff"/>
-              <stop offset="100%" stop-color="#ffffff"/>
-            </linearGradient>
-            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.5" result="blur"/>
-              <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-            </filter>
-          </defs>
+<div class="panel hidden" id="target">
+ <small style="color:#69e7ff">LEGEND DETECTED</small>
+ <h1>PUNNU <span>RAJPAAL</span></h1>
+ <p>Confidence: 100%. Logic: Still loading...</p>
+ <button onclick="visitHouse()">VISIT THE HOUSE 🏠</button>
+</div>
 
-          <!-- Speed Dust Puffs -->
-          <circle class="dust-puff" cx="25" cy="146" r="6" fill="rgba(0, 240, 255, 0.45)"/>
-          <circle class="dust-puff" cx="12" cy="152" r="4" fill="rgba(181, 55, 242, 0.45)" style="animation-delay: 0.25s;"/>
+<div class="panel hidden" id="roast">
+ <small style="color:#69e7ff">MISSION COMPLETED</small>
+ <h1>HOUSE OF <span>PUNNU</span></h1>
+ <p>Welcome to the headquarters of overconfidence 😂</p>
 
-          <!-- Dynamic Neon Scarf / Cape -->
-          <path class="boy-cape" d="M 66 60 Q 34 55 14 72 Q 35 78 65 72 Z" fill="url(#capeGrad)" opacity="0.9"/>
+ <div id="roasts">
+ <div class="roast"><b>BRAIN STATUS</b>Searching for brain cells...</div>
+ <div class="roast"><b>SPECIAL TALENT</b>2-minute work takes 2 hours.</div>
+ <div class="roast"><b>DAILY ACHIEVEMENT</b>Woke up and needed a break.</div>
+ <div class="roast"><b>OFFICIAL TITLE</b>CEO of unnecessary drama.</div>
+ </div>
 
-          <!-- Back Arm -->
-          <g class="boy-arm-back">
-            <path d="M 72 68 L 56 88 L 68 96" stroke="#1e2952" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <circle cx="69" cy="96" r="6" fill="#ffcca8"/>
-          </g>
+ <button onclick="moreRoast()">MORE ROASTS 😂</button>
+ <button onclick="location.reload()">RESTART ↻</button>
+</div>
 
-          <!-- Back Leg -->
-          <g class="boy-leg-back">
-            <path d="M 72 104 L 62 128 L 48 142" stroke="#141b3a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <!-- Sneaker -->
-            <rect x="40" y="137" width="22" height="10" rx="5" fill="#7c3aed"/>
-            <rect x="40" y="144" width="22" height="3" rx="1.5" fill="#00f0ff"/>
-          </g>
-
-          <!-- Torso (Stylish Cyber Hoodie) -->
-          <rect x="60" y="56" width="28" height="52" rx="14" fill="url(#hoodieGrad)"/>
-          <!-- Hoodie Star Emblem -->
-          <polygon points="74,72 76,77 81,77 77,80 78,85 74,82 70,85 71,80 67,77 72,77" fill="#ffd700" filter="url(#glow)"/>
-
-          <!-- Front Leg -->
-          <g class="boy-leg-front">
-            <path d="M 76 104 L 88 126 L 82 146" stroke="#1e295a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <!-- Glowing Sneaker -->
-            <rect x="76" y="141" width="24" height="11" rx="5.5" fill="url(#shoeGrad)"/>
-            <rect x="76" y="149" width="24" height="3.5" rx="1.5" fill="#ff2a85"/>
-          </g>
-
-          <!-- Head -->
-          <g transform="translate(0, -2)">
-            <!-- Neck -->
-            <rect x="70" y="48" width="10" height="10" rx="4" fill="#f5b895"/>
-            <!-- Face -->
-            <circle cx="78" cy="34" r="21" fill="#ffcca8"/>
-            <!-- Rosy Cheek -->
-            <ellipse cx="86" cy="40" rx="4" ry="2.5" fill="#ff758f" opacity="0.55"/>
-            <!-- Joyful Eye -->
-            <circle cx="87" cy="31" r="3.2" fill="#0b1026"/>
-            <circle cx="88.2" cy="29.8" r="1.1" fill="#ffffff"/>
-            <!-- Big Happy Smile -->
-            <path d="M 85 41 Q 91 46 95 40" stroke="#0b1026" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-            <!-- Cool Spiky Hair + Headband -->
-            <g class="boy-hair">
-              <path d="M 56 32 C 54 14, 76 6, 94 16 C 102 20, 100 26, 93 24 C 86 20, 72 20, 62 34 Z" fill="#161b33"/>
-              <path d="M 62 15 L 54 8 L 68 11 L 72 4 L 78 11 L 88 6 L 86 14 Z" fill="#161b33"/>
-              <!-- Neon Headband -->
-              <path d="M 57 25 Q 78 21 96 24" stroke="#00f0ff" stroke-width="3.5" stroke-linecap="round" fill="none" filter="url(#glow)"/>
-            </g>
-          </g>
-
-          <!-- Front Arm -->
-          <g class="boy-arm-front">
-            <path d="M 76 68 L 92 84 L 103 74" stroke="#00d8e6" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <circle cx="104" cy="73" r="6" fill="#ffcca8"/>
-          </g>
-        </svg>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Quiz Container -->
-  <main class="main-wrapper">
-
-    <!-- SCREEN 1: INTRODUCTION -->
-    <section id="screen-intro" class="screen active visible">
-      <div class="glass-card">
-        <div class="intro-badge">✨ Ultimate Family Challenge ✨</div>
-        <h1 class="hero-title">PUNNU RAJPAL</h1>
-        <p class="hero-subtitle">Welcome to Punnu's Secret World!</p>
-        <button id="btn-start" class="btn-primary">
-          <span>LET'S START</span>
-          <span>🚀</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- SCREEN 2: FATHER'S NAME QUESTION -->
-    <section id="screen-q1" class="screen">
-      <div class="glass-card">
-        <div class="progress-wrap">
-          <span class="step-tag">Question 1 of 2</span>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: 50%;"></div>
-          </div>
-        </div>
-
-        <h2 class="question-title">Who is Punnu's Father? 👨</h2>
-
-        <div class="input-group">
-          <input
-            type="text"
-            id="input-father"
-            class="neon-input"
-            placeholder="Enter father's name..."
-            autocomplete="off"
-            spellcheck="false"
-          >
-        </div>
-
-        <button id="btn-submit-q1" class="btn-primary">
-          <span>Check Answer</span>
-          <span>⚡</span>
-        </button>
-
-        <div class="feedback-box">
-          <div id="feedback-q1" class="feedback-msg" role="alert"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCREEN 3: MOTHER'S NAME QUESTION -->
-    <section id="screen-q2" class="screen">
-      <div class="glass-card">
-        <div class="progress-wrap">
-          <span class="step-tag">Question 2 of 2</span>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: 100%;"></div>
-          </div>
-        </div>
-
-        <h2 class="question-title">Who is Punnu's Mother? ❤️</h2>
-
-        <div class="input-group">
-          <input
-            type="text"
-            id="input-mother"
-            class="neon-input"
-            placeholder="Enter mother's name..."
-            autocomplete="off"
-            spellcheck="false"
-          >
-        </div>
-
-        <button id="btn-submit-q2" class="btn-primary">
-          <span>Unlock Secret</span>
-          <span>✨</span>
-        </button>
-
-        <div class="feedback-box">
-          <div id="feedback-q2" class="feedback-msg" role="alert"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCREEN 4: FINAL CELEBRATION -->
-    <section id="screen-final" class="screen">
-      <div class="glass-card">
-        <div class="trophy-icon">🏆</div>
-        <h2 class="congrats-title">CONGRATULATIONS! 🏆</h2>
-        <p class="congrats-sub">You Know Punnu Rajpal So Well!</p>
-
-        <div>
-          <div class="glowing-name-banner">PUNNU RAJPAL</div>
-        </div>
-
-        <button id="btn-restart" class="btn-primary">
-          <span>PLAY AGAIN</span>
-          <span>🔄</span>
-        </button>
-      </div>
-    </section>
-
-  </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 
 <script>
-(() => {
-  /* =========================================================
-     1. WEB AUDIO API SYNTHESIZER (Zero External Audio Files)
-     ========================================================= */
-  class SoundEngine {
-    constructor() {
-      this.ctx = null;
-      this.muted = false;
-    }
-
-    init() {
-      if (!this.ctx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          this.ctx = new AudioCtx();
-        }
-      }
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume();
-      }
-    }
-
-    toggleMute() {
-      this.muted = !this.muted;
-      return this.muted;
-    }
-
-    playTone(freq, type, duration, delay = 0, volume = 0.16, slideTo = null) {
-      if (this.muted) return;
-      this.init();
-      if (!this.ctx) return;
-
-      const now = this.ctx.currentTime + delay;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (slideTo) {
-        osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-      }
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(volume, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
-    }
-
-    playClick() {
-      this.playTone(580, 'sine', 0.09, 0, 0.14, 880);
-    }
-
-    playIntro() {
-      const notes = [330, 440, 554.37, 659.25, 880];
-      notes.forEach((n, idx) => {
-        this.playTone(n, 'triangle', 0.35, idx * 0.08, 0.14);
-      });
-    }
-
-    playCorrect() {
-      this.playTone(523.25, 'sine', 0.18, 0, 0.18);      // C5
-      this.playTone(659.25, 'sine', 0.18, 0.1, 0.18);    // E5
-      this.playTone(783.99, 'triangle', 0.35, 0.2, 0.2); // G5
-      this.playTone(1046.5, 'sine', 0.45, 0.3, 0.18);    // C6
-    }
-
-    playWrong() {
-      this.playTone(240, 'sawtooth', 0.22, 0, 0.14, 170);
-      this.playTone(175, 'sawtooth', 0.32, 0.16, 0.14, 120);
-    }
-
-    playCelebration() {
-      const fanfare = [
-        { f: 523.25, d: 0.15, t: 0.00 },
-        { f: 659.25, d: 0.15, t: 0.12 },
-        { f: 783.99, d: 0.15, t: 0.24 },
-        { f: 1046.5, d: 0.40, t: 0.36 },
-        { f: 783.99, d: 0.16, t: 0.68 },
-        { f: 1046.5, d: 0.65, t: 0.84 }
-      ];
-      fanfare.forEach(note => {
-        this.playTone(note.f, 'triangle', note.d, note.t, 0.2);
-        this.playTone(note.f * 0.5, 'sine', note.d, note.t, 0.12);
-      });
-    }
-  }
-
-  const sfx = new SoundEngine();
-
-  /* =========================================================
-     2. BACKGROUND FLOATING STARS & PARTICLES
-     ========================================================= */
-  const bgCanvas = document.getElementById('particles-canvas');
-  const bgCtx = bgCanvas.getContext('2d');
-  let stars = [];
-
-  function resizeCanvases() {
-    bgCanvas.width = window.innerWidth;
-    bgCanvas.height = window.innerHeight;
-    fxCanvas.width = window.innerWidth;
-    fxCanvas.height = window.innerHeight;
-  }
-
-  function initStars() {
-    stars = [];
-    const count = Math.min(95, Math.floor((window.innerWidth * window.innerHeight) / 14000));
-    const colors = ['#00f0ff', '#b537f2', '#ffffff', '#ff2a85', '#7dd3fc'];
-    for (let i = 0; i < count; i++) {
-      stars.push({
-        x: Math.random() * bgCanvas.width,
-        y: Math.random() * bgCanvas.height,
-        r: Math.random() * 2.2 + 0.6,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: -Math.random() * 0.35 - 0.08,
-        alpha: Math.random() * 0.8 + 0.2,
-        pulse: Math.random() * Math.PI * 2,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      });
-    }
-  }
-
-  function animateBackground() {
-    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-    for (const s of stars) {
-      s.x += s.vx;
-      s.y += s.vy;
-      s.pulse += 0.03;
-
-      if (s.y < -10) s.y = bgCanvas.height + 10;
-      if (s.x < -10) s.x = bgCanvas.width + 10;
-      if (s.x > bgCanvas.width + 10) s.x = -10;
-
-      const currentAlpha = Math.max(0.1, Math.min(1, s.alpha + Math.sin(s.pulse) * 0.25));
-      bgCtx.beginPath();
-      bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      bgCtx.fillStyle = s.color;
-      bgCtx.globalAlpha = currentAlpha;
-      bgCtx.shadowBlur = 10;
-      bgCtx.shadowColor = s.color;
-      bgCtx.fill();
-    }
-    bgCtx.globalAlpha = 1;
-    bgCtx.shadowBlur = 0;
-    requestAnimationFrame(animateBackground);
-  }
-
-  /* =========================================================
-     3. CONFETTI & FIREWORKS FX ENGINE
-     ========================================================= */
-  const fxCanvas = document.getElementById('fx-canvas');
-  const fxCtx = fxCanvas.getContext('2d');
-  let confettiPieces = [];
-  let fireworkSparks = [];
-  let fireworksActive = false;
-  let fireworkTimer = null;
-
-  const fxColors = ['#00f0ff', '#b537f2', '#ff2a85', '#ffd700', '#00ff88', '#ffffff', '#ff7b00'];
-
-  function spawnConfettiBurst(amount = 110, originY = 0.45) {
-    for (let i = 0; i < amount; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 11 + 4;
-      confettiPieces.push({
-        x: fxCanvas.width * (0.25 + Math.random() * 0.5),
-        y: fxCanvas.height * originY,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 5,
-        w: Math.random() * 10 + 6,
-        h: Math.random() * 6 + 4,
-        color: fxColors[Math.floor(Math.random() * fxColors.length)],
-        rot: Math.random() * 360,
-        rotSpeed: (Math.random() - 0.5) * 14,
-        gravity: 0.22,
-        drag: 0.985,
-        life: 1
-      });
-    }
-  }
-
-  function spawnFireworkExplosion() {
-    const cx = fxCanvas.width * (0.15 + Math.random() * 0.7);
-    const cy = fxCanvas.height * (0.12 + Math.random() * 0.42);
-    const color = fxColors[Math.floor(Math.random() * fxColors.length)];
-    const sparkCount = 55;
-
-    for (let i = 0; i < sparkCount; i++) {
-      const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.15;
-      const speed = Math.random() * 6.5 + 2;
-      fireworkSparks.push({
-        x: cx,
-        y: cy,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        color: Math.random() > 0.25 ? color : '#ffffff',
-        alpha: 1,
-        decay: Math.random() * 0.018 + 0.012,
-        size: Math.random() * 2.8 + 1.4
-      });
-    }
-  }
-
-  function startCelebrationFX() {
-    spawnConfettiBurst(160, 0.4);
-    spawnFireworkExplosion();
-    setTimeout(spawnFireworkExplosion, 350);
-    setTimeout(spawnFireworkExplosion, 750);
-
-    fireworksActive = true;
-    clearInterval(fireworkTimer);
-    fireworkTimer = setInterval(() => {
-      if (!fireworksActive) return;
-      spawnFireworkExplosion();
-      if (Math.random() > 0.45) {
-        spawnConfettiBurst(45, 0.2);
-      }
-    }, 1150);
-  }
-
-  function stopCelebrationFX() {
-    fireworksActive = false;
-    clearInterval(fireworkTimer);
-  }
-
-  function animateFX() {
-    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-
-    // Update & Draw Confetti
-    for (let i = confettiPieces.length - 1; i >= 0; i--) {
-      const p = confettiPieces[i];
-      p.vx *= p.drag;
-      p.vy = p.vy * p.drag + p.gravity;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.rotSpeed;
-      p.life -= 0.0065;
-
-      if (p.life <= 0 || p.y > fxCanvas.height + 30) {
-        confettiPieces.splice(i, 1);
-        continue;
-      }
-
-      fxCtx.save();
-      fxCtx.translate(p.x, p.y);
-      fxCtx.rotate((p.rot * Math.PI) / 180);
-      fxCtx.globalAlpha = Math.max(0, p.life);
-      fxCtx.fillStyle = p.color;
-      fxCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-      fxCtx.restore();
-    }
-
-    // Update & Draw Fireworks
-    for (let i = fireworkSparks.length - 1; i >= 0; i--) {
-      const s = fireworkSparks[i];
-      s.vx *= 0.96;
-      s.vy = s.vy * 0.96 + 0.06;
-      s.x += s.vx;
-      s.y += s.vy;
-      s.alpha -= s.decay;
-
-      if (s.alpha <= 0) {
-        fireworkSparks.splice(i, 1);
-        continue;
-      }
-
-      fxCtx.save();
-      fxCtx.globalAlpha = s.alpha;
-      fxCtx.beginPath();
-      fxCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-      fxCtx.fillStyle = s.color;
-      fxCtx.shadowBlur = 12;
-      fxCtx.shadowColor = s.color;
-      fxCtx.fill();
-      fxCtx.restore();
-    }
-
-    requestAnimationFrame(animateFX);
-  }
-
-  window.addEventListener('resize', () => {
-    resizeCanvases();
-    initStars();
-  });
-
-  resizeCanvases();
-  initStars();
-  animateBackground();
-  animateFX();
-
-  /* =========================================================
-     4. QUIZ STATE, VALIDATION & SCREEN TRANSITIONS
-     ========================================================= */
-  const screens = {
-    intro: document.getElementById('screen-intro'),
-    q1: document.getElementById('screen-q1'),
-    q2: document.getElementById('screen-q2'),
-    final: document.getElementById('screen-final')
-  };
-
-  const runnerStage = document.getElementById('runner-stage');
-  const soundToggleBtn = document.getElementById('sound-toggle');
-
-  const btnStart = document.getElementById('btn-start');
-  const inputFather = document.getElementById('input-father');
-  const btnSubmitQ1 = document.getElementById('btn-submit-q1');
-  const feedbackQ1 = document.getElementById('feedback-q1');
-
-  const inputMother = document.getElementById('input-mother');
-  const btnSubmitQ2 = document.getElementById('btn-submit-q2');
-  const feedbackQ2 = document.getElementById('feedback-q2');
-
-  const btnRestart = document.getElementById('btn-restart');
-
-  let q1UnlockedNext = false;
-  let q2UnlockedNext = false;
-
-  const funnyWrongMessages = [
-    "Oops! Wrong Answer 😂 Try Again!",
-    "Nope! Not quite right 😜 Give it another shot!",
-    "Haha, nice try! 😂 Think closer to Punnu's family!",
-    "Wrong guess! 😅 Punnu knows you can get this!"
-  ];
-  let wrongAttemptCounter = 0;
-
-  function normalizeAnswer(str) {
-    return str.trim().replace(/\s+/g, ' ').toLowerCase();
-  }
-
-  function switchScreen(targetKey, focusInput = null) {
-    Object.values(screens).forEach(sec => {
-      sec.classList.remove('visible');
-    });
-
-    setTimeout(() => {
-      Object.values(screens).forEach(sec => {
-        sec.classList.remove('active');
-      });
-
-      const nextScreen = screens[targetKey];
-      nextScreen.classList.add('active');
-
-      // Force reflow for smooth transition
-      void nextScreen.offsetWidth;
-      nextScreen.classList.add('visible');
-
-      if (focusInput) {
-        setTimeout(() => focusInput.focus(), 120);
-      }
-    }, 320);
-  }
-
-  function showFeedback(el, inputEl, type, text) {
-    el.className = 'feedback-msg';
-    inputEl.classList.remove('input-error', 'input-success');
-    void el.offsetWidth; // trigger reflow for repeat shake animation
-
-    el.textContent = text;
-    el.classList.add(type);
-    inputEl.classList.add(type === 'error' ? 'input-error' : 'input-success');
-  }
-
-  function clearFeedback(el, inputEl) {
-    el.className = 'feedback-msg';
-    el.textContent = '';
-    inputEl.classList.remove('input-error', 'input-success');
-  }
-
-  // Mute / Unmute Toggle
-  soundToggleBtn.addEventListener('click', () => {
-    const isMuted = sfx.toggleMute();
-    soundToggleBtn.textContent = isMuted ? '🔇' : '🔊';
-    soundToggleBtn.classList.toggle('muted', isMuted);
-    if (!isMuted) sfx.playClick();
-  });
-
-  // Start Quiz
-  btnStart.addEventListener('click', () => {
-    sfx.playIntro();
-    switchScreen('q1', inputFather);
-  });
-
-  // Question 1: Father's Name ("Ashu Rajpal")
-  function handleQ1Submit() {
-    if (q1UnlockedNext) return;
-
-    const userVal = normalizeAnswer(inputFather.value);
-    if (!userVal) {
-      sfx.playWrong();
-      showFeedback(feedbackQ1, inputFather, 'error', "Oops! Wrong Answer 😂 Try Again!");
-      inputFather.focus();
-      return;
-    }
-
-    if (userVal === 'ashu rajpal') {
-      q1UnlockedNext = true;
-      btnSubmitQ1.disabled = true;
-      inputFather.disabled = true;
-      sfx.playCorrect();
-      showFeedback(feedbackQ1, inputFather, 'success', "Correct! You're absolutely right! 🎉");
-      spawnConfettiBurst(65, 0.5);
-
-      setTimeout(() => {
-        switchScreen('q2', inputMother);
-      }, 1350);
-    } else {
-      sfx.playWrong();
-      const msg = wrongAttemptCounter === 0
-        ? "Oops! Wrong Answer 😂 Try Again!"
-        : funnyWrongMessages[wrongAttemptCounter % funnyWrongMessages.length];
-      wrongAttemptCounter++;
-      showFeedback(feedbackQ1, inputFather, 'error', msg);
-      inputFather.focus();
-      inputFather.select();
-    }
-  }
-
-  btnSubmitQ1.addEventListener('click', handleQ1Submit);
-  inputFather.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleQ1Submit();
-    }
-  });
-
-  // Question 2: Mother's Name ("Soniya Rajpal")
-  function handleQ2Submit() {
-    if (q2UnlockedNext) return;
-
-    const userVal = normalizeAnswer(inputMother.value);
-    if (!userVal) {
-      sfx.playWrong();
-      showFeedback(feedbackQ2, inputMother, 'error', "Oops! Wrong Answer 😂 Try Again!");
-      inputMother.focus();
-      return;
-    }
-
-    if (userVal === 'soniya rajpal') {
-      q2UnlockedNext = true;
-      btnSubmitQ2.disabled = true;
-      inputMother.disabled = true;
-      sfx.playCorrect();
-      showFeedback(feedbackQ2, inputMother, 'success', "Correct! You're absolutely right! 🎉");
-      spawnConfettiBurst(120, 0.45);
-
-      setTimeout(() => {
-        runnerStage.classList.add('celebrating');
-        switchScreen('final');
-        sfx.playCelebration();
-        startCelebrationFX();
-      }, 1350);
-    } else {
-      sfx.playWrong();
-      const msg = funnyWrongMessages[wrongAttemptCounter % funnyWrongMessages.length];
-      wrongAttemptCounter++;
-      showFeedback(feedbackQ2, inputMother, 'error', msg);
-      inputMother.focus();
-      inputMother.select();
-    }
-  }
-
-  btnSubmitQ2.addEventListener('click', handleQ2Submit);
-  inputMother.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleQ2Submit();
-    }
-  });
-
-  // Play Again / Restart Quiz
-  btnRestart.addEventListener('click', () => {
-    sfx.playClick();
-    stopCelebrationFX();
-    runnerStage.classList.remove('celebrating');
-
-    // Reset state
-    q1UnlockedNext = false;
-    q2UnlockedNext = false;
-    wrongAttemptCounter = 0;
-
-    inputFather.value = '';
-    inputFather.disabled = false;
-    btnSubmitQ1.disabled = false;
-    clearFeedback(feedbackQ1, inputFather);
-
-    inputMother.value = '';
-    inputMother.disabled = false;
-    btnSubmitQ2.disabled = false;
-    clearFeedback(feedbackQ2, inputMother);
-
-    switchScreen('intro');
-  });
-})();
+// ===============================
+// THREE.JS SPACE WORLD
+// ===============================
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x020611);
+
+const camera=new THREE.PerspectiveCamera(
+45,innerWidth/innerHeight,0.1,2000
+);
+camera.position.set(0,0,15);
+
+const renderer=new THREE.WebGLRenderer({
+canvas:document.getElementById("world"),
+antialias:true
+});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+scene.add(new THREE.AmbientLight(0x8298c4,1.3));
+
+const sunlight=new THREE.PointLight(0xffd28a,3,300);
+sunlight.position.set(-20,12,-30);
+scene.add(sunlight);
+
+// SUN
+const sun=new THREE.Mesh(
+new THREE.SphereGeometry(3,48,48),
+new THREE.MeshBasicMaterial({color:0xffc46b})
+);
+sun.position.set(-23,13,-65);
+scene.add(sun);
+
+// SUN GLOW
+const glow=new THREE.Sprite(
+new THREE.SpriteMaterial({
+color:0xffa33d,
+transparent:true,
+opacity:.5
+})
+);
+glow.position.copy(sun.position);
+glow.scale.set(22,22,1);
+scene.add(glow);
+
+// STARS
+const starGeometry=new THREE.BufferGeometry();
+const starPositions=[];
+for(let i=0;i<3000;i++){
+starPositions.push(
+(Math.random()-.5)*600,
+(Math.random()-.5)*400,
+(Math.random()-.5)*500
+);
+}
+starGeometry.setAttribute(
+"position",
+new THREE.Float32BufferAttribute(starPositions,3)
+);
+const stars=new THREE.Points(
+starGeometry,
+new THREE.PointsMaterial({color:0xffffff,size:.65})
+);
+scene.add(stars);
+
+// PROCEDURAL EARTH TEXTURE
+function earthTexture(){
+const c=document.createElement("canvas");
+c.width=2048;c.height=1024;
+const ctx=c.getContext("2d");
+
+const ocean=ctx.createLinearGradient(0,0,0,1024);
+ocean.addColorStop(0,"#0b315c");
+ocean.addColorStop(.5,"#0879a9");
+ocean.addColorStop(1,"#061d43");
+ctx.fillStyle=ocean;
+ctx.fillRect(0,0,2048,1024);
+
+const continents=[
+[[210,230],[280,155],[390,135],[470,205],[455,300],[400,365],[370,470],[300,430],[270,345]],
+[[430,470],[500,500],[545,610],[520,745],[470,865],[420,780]],
+[[850,210],[955,160],[1070,185],[1135,260],[1095,340],[1005,350]],
+[[970,380],[1090,355],[1160,430],[1130,565],[1075,735],[1005,790]],
+[[1190,210],[1320,145],[1510,175],[1640,270],[1580,360],[1450,380],[1370,330]],
+[[1460,490],[1560,460],[1645,535],[1615,650],[1530,710]]
+];
+
+continents.forEach(points=>{
+ctx.beginPath();
+points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));
+ctx.closePath();
+ctx.fillStyle="#588c5a";
+ctx.fill();
+});
+
+return new THREE.CanvasTexture(c);
+}
+
+// EARTH
+const earth=new THREE.Mesh(
+new THREE.SphereGeometry(4,80,80),
+new THREE.MeshPhongMaterial({
+map:earthTexture(),
+shininess:35,
+specular:0x3979a5
+})
+);
+scene.add(earth);
+
+// ATMOSPHERE
+const atmosphere=new THREE.Mesh(
+new THREE.SphereGeometry(4.15,64,64),
+new THREE.MeshBasicMaterial({
+color:0x38aaff,
+transparent:true,
+opacity:.18,
+side:THREE.BackSide
+})
+);
+scene.add(atmosphere);
+
+// CLOUDS
+const clouds=new THREE.Mesh(
+new THREE.SphereGeometry(4.06,64,64),
+new THREE.MeshPhongMaterial({
+color:0xffffff,
+transparent:true,
+opacity:.22
+})
+);
+scene.add(clouds);
+
+// ALIEN UFO
+const ufo=new THREE.Group();
+
+const saucer=new THREE.Mesh(
+new THREE.SphereGeometry(1,32,16),
+new THREE.MeshStandardMaterial({
+color:0x9eabbc,
+metalness:.9,
+roughness:.2
+})
+);
+saucer.scale.set(1.5,.22,1);
+ufo.add(saucer);
+
+const dome=new THREE.Mesh(
+new THREE.SphereGeometry(.45,24,16),
+new THREE.MeshStandardMaterial({
+color:0x55eaff,
+emissive:0x087d9c
+})
+);
+dome.position.y=.2;
+ufo.add(dome);
+
+ufo.position.set(8,5,-20);
+scene.add(ufo);
+
+// UFO LIGHTS
+for(let i=0;i<8;i++){
+const light=new THREE.Mesh(
+new THREE.SphereGeometry(.09,12,8),
+new THREE.MeshBasicMaterial({
+color:i%2?0x55eaff:0xffd36a
+})
+);
+const a=i/8*Math.PI*2;
+light.position.set(Math.cos(a)*1.2,-.08,Math.sin(a));
+ufo.add(light);
+}
+
+// FLOATING SPACE PARTICLES
+const particles=new THREE.Group();
+scene.add(particles);
+
+for(let i=0;i<50;i++){
+const p=new THREE.Mesh(
+new THREE.SphereGeometry(.035,8,8),
+new THREE.MeshBasicMaterial({color:0x8deaff})
+);
+p.position.set(
+(Math.random()-.5)*25,
+(Math.random()-.5)*16,
+-5-Math.random()*20
+);
+particles.add(p);
+}
+
+// FICTIONAL TOWN
+const town=new THREE.Group();
+scene.add(town);
+town.visible=false;
+
+const floor=new THREE.Mesh(
+new THREE.PlaneGeometry(35,30),
+new THREE.MeshStandardMaterial({color:0x263b35})
+);
+floor.rotation.x=-Math.PI/2;
+floor.position.y=-2;
+town.add(floor);
+
+function building(x,z,w,h,color){
+const b=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,4),
+new THREE.MeshStandardMaterial({color})
+);
+b.position.set(x,h/2-2,z);
+town.add(b);
+
+const roof=new THREE.Mesh(
+new THREE.ConeGeometry(w*.8,.8,4),
+new THREE.MeshStandardMaterial({color:0x923d36})
+);
+roof.position.set(x,h-1.6,z);
+roof.rotation.y=Math.PI/4;
+town.add(roof);
+}
+
+building(-7,-4,4,5,0xd58b55);
+building(7,-5,4,6,0x8e9cb4);
+building(-10,5,3,4,0x83a58a);
+building(10,5,4,5,0xc77b73);
+building(0,-5,5,4.5,0xf0b65c);
+
+// ANIMATION LOOP
+function animate(){
+requestAnimationFrame(animate);
+
+earth.rotation.y+=.0008;
+clouds.rotation.y+=.0011;
+
+stars.rotation.y+=.00003;
+
+ufo.position.x-=.012;
+if(ufo.position.x < -13)ufo.position.x=13;
+ufo.position.y=5+Math.sin(Date.now()*.001)*.3;
+
+particles.children.forEach(p=>{
+p.position.y+=.002;
+if(p.position.y>10)p.position.y=-10;
+});
+
+renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+
+// ===============================
+// MISSION SEQUENCES
+// ===============================
+
+function show(id){
+["intro","india","target","roast"].forEach(x=>{
+document.getElementById(x).classList.add("hidden");
+});
+document.getElementById(id).classList.remove("hidden");
+}
+
+function progress(n,text){
+document.getElementById("bar").style.width=n+"%";
+document.getElementById("stage").textContent=text;
+}
+
+function zoom(x,y,z,duration){
+return new Promise(resolve=>{
+gsap.to(camera.position,{
+x,y,z,duration,
+ease:"power3.inOut",
+onComplete:resolve
+});
+});
+}
+
+async function startMission(){
+show("");
+progress(20,"Leaving the atmosphere...");
+await zoom(0,0,9,3);
+await zoom(0,0,6,4);
+progress(40,"Scanning Earth...");
+await zoom(1,.5,5,3);
+show("india");
+}
+
+async function enterIndia(){
+show("");
+progress(65,"Entering fictional India...");
+await zoom(0,0,4,2);
+earth.visible=false;
+clouds.visible=false;
+atmosphere.visible=false;
+town.visible=true;
+camera.position.set(0,8,20);
+camera.lookAt(0,0,0);
+await zoom(0,5,12,3);
+progress(85,"LEGEND DETECTED!");
+show("target");
+}
+
+async function visitHouse(){
+show("");
+progress(100,"MISSION COMPLETED!");
+await zoom(0,2,7,3);
+show("roast");
+}
+
+// MORE ROASTS
+const jokes=[
+["WIFI STATUS","Even the Wi-Fi needs a break after hearing his plans."],
+["CONFIDENCE","Confidence: Unlimited. Logic: Not found."],
+["TIME MANAGEMENT","Says 2 minutes in a different time zone."],
+["SPECIAL SKILL","Can turn a simple story into a 3-hour movie."],
+["PERSONALITY","Premium attitude. Free trial of common sense."],
+["FINAL VERDICT","A rare legend. Even Google cannot explain him."]
+];
+
+let jokeIndex=0;
+
+function moreRoast(){
+const j=jokes[jokeIndex++%jokes.length];
+const card=document.createElement("div");
+card.className="roast";
+card.innerHTML="<b>"+j[0]+"</b>"+j[1];
+document.getElementById("roasts").prepend(card);
+}
 </script>
 </body>
 </html>
