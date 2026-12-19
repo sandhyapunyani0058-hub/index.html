@@ -1,470 +1,1124 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OPERATION PUNNU 🚀</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Truth & Dare 3D Spinner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-url: url('https://cdn.phototourl.com/anon/2026-12-19-697590da-1661-4f4a-91ff-4608437ed6da.png');
+      --truth-1: #00d2ff;
+      --truth-2: #7a5cff;
+      --truth-glow: rgba(0, 210, 255, 0.55);
+      --dare-1: #ff2a5f;
+      --dare-2: #ff7b00;
+      --dare-glow: rgba(255, 42, 95, 0.55);
+      --pink: #ff2bd6;
+      --purple: #9d4edd;
+      --glass: rgba(14, 12, 28, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text: #f8f9ff;
+      --muted: #b8b6d9;
+    }
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Poppins:wght@400;700;900&display=swap');
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-*{box-sizing:border-box}
-body{
- margin:0;
- overflow:hidden;
- background:#020611;
- color:white;
- font-family:Poppins,sans-serif;
-}
-canvas{position:fixed;inset:0;width:100%;height:100%}
-.overlay{
- position:fixed;inset:0;pointer-events:none;
- background:radial-gradient(transparent 35%,#0009);
-}
-.header{
- position:fixed;top:20px;left:25px;right:25px;
- display:flex;justify-content:space-between;
- font:700 12px Orbitron;color:#8deaff;
- letter-spacing:2px;
-}
-.panel{
- position:fixed;top:50%;left:50%;
- transform:translate(-50%,-50%);
- width:min(650px,90%);
- padding:30px 22px;text-align:center;
- background:#071528df;
- border:1px solid #62dfff66;
- border-radius:25px;
- backdrop-filter:blur(16px);
- box-shadow:0 0 60px #00aaff25;
-}
-h1{
- font:900 clamp(30px,7vw,65px) Orbitron;
- margin:12px 0;
-}
-h1 span{color:#ffd36a}
-p{color:#c5d7eb;line-height:1.7}
-button{
- border:0;border-radius:40px;padding:15px 24px;
- font-weight:900;cursor:pointer;
- background:linear-gradient(100deg,#53dcff,#a18aff,#ffc36c);
- color:#06101b;margin:7px;
- transition:.25s;
-}
-button:hover{transform:scale(1.07)}
-.hidden{display:none}
-#progressBox{
- position:fixed;bottom:20px;left:20px;
- width:230px;background:#071528df;
- padding:13px;border-radius:12px;
- border:1px solid #ffffff33;font-size:11px;
-}
-#bar{height:5px;background:#51dfff;width:0%;transition:1s}
-#roasts{
- display:grid;grid-template-columns:1fr 1fr;
- gap:10px;margin:18px 0;
-}
-.roast{
- padding:13px;background:#172943;
- border-radius:12px;text-align:left;
- font-size:12px;
-}
-.roast b{display:block;color:#ffd36a;margin-bottom:6px}
-@media(max-width:500px){
- #roasts{grid-template-columns:1fr;max-height:32vh;overflow:auto}
- .panel{padding:22px 14px}
-}
-</style>
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Poppins', sans-serif;
+      color: var(--text);
+      background-color: #07060f;
+    }
+
+    /* Full-screen background */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      background-image: var(--bg-url);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transform: scale(1.03);
+      z-index: -4;
+      animation: bgFloat 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgFloat {
+      0% { transform: scale(1.02) translate(0, 0); }
+      100% { transform: scale(1.06) translate(-0.5%, -0.5%); }
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(157, 78, 221, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(0, 210, 255, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(10, 8, 22, 0.58), rgba(6, 5, 14, 0.84));
+      z-index: -3;
+    }
+
+    /* Ambient floating neon names on background */
+    .names-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -2;
+      overflow: hidden;
+    }
+
+    .bg-name {
+      position: absolute;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      user-select: none;
+      white-space: nowrap;
+      opacity: 0.82;
+      animation: neonPulse 4s ease-in-out infinite alternate;
+    }
+
+    .name-1 {
+      top: 5%;
+      left: 4%;
+      font-size: clamp(1rem, 2.3vw, 1.9rem);
+      color: #fff;
+      text-shadow: 0 0 8px #ff2bd6, 0 0 18px #ff2bd6, 0 0 36px #9d4edd;
+      transform: rotate(-4deg);
+    }
+
+    .name-2 {
+      top: 7%;
+      right: 4%;
+      font-size: clamp(1rem, 2.5vw, 2.1rem);
+      color: #e8fbff;
+      text-shadow: 0 0 8px #00d2ff, 0 0 18px #00d2ff, 0 0 38px #7a5cff;
+      transform: rotate(4deg);
+      animation-delay: 0.8s;
+    }
+
+    .name-3 {
+      bottom: 6%;
+      left: 5%;
+      font-size: clamp(1rem, 2.4vw, 2rem);
+      color: #fff1f5;
+      text-shadow: 0 0 8px #ff2a5f, 0 0 18px #ff2a5f, 0 0 38px #ff7b00;
+      transform: rotate(3deg);
+      animation-delay: 1.4s;
+    }
+
+    .name-4 {
+      bottom: 6%;
+      right: 5%;
+      font-size: clamp(1rem, 2.4vw, 2rem);
+      color: #f3e8ff;
+      text-shadow: 0 0 8px #b5179e, 0 0 18px #7209b7, 0 0 38px #4cc9f0;
+      transform: rotate(-3deg);
+      animation-delay: 2s;
+    }
+
+    @keyframes neonPulse {
+      0% { opacity: 0.65; filter: brightness(0.95); }
+      100% { opacity: 0.96; filter: brightness(1.2); }
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Main App Container */
+    .app {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: 18px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--truth-1), var(--pink));
+      box-shadow: 0 0 14px var(--pink);
+    }
+
+    .brand h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, #fff, #7ee8fa, #ff70e0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill span {
+      font-family: 'Orbitron', sans-serif;
+      color: #00e5ff;
+      font-size: 0.95rem;
+    }
+
+    .mini-btn {
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+      box-shadow: 0 0 14px rgba(157, 78, 221, 0.4);
+    }
+
+    .mini-btn.sound-off {
+      opacity: 0.72;
+      border-color: rgba(255, 90, 90, 0.4);
+    }
+
+    /* Main 3D Rectangular Spinner Stage */
+    .stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      margin-top: 6px;
+    }
+
+    .spinner-perspective {
+      width: 100%;
+      max-width: 740px;
+      perspective: 1400px;
+      position: relative;
+    }
+
+    .spinner-glow-aura {
+      position: absolute;
+      inset: -14px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.35), rgba(157, 78, 221, 0.35), rgba(255, 42, 95, 0.35));
+      filter: blur(28px);
+      opacity: 0.65;
+      z-index: 0;
+      transition: background 0.4s ease, opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .spinner-glow-aura.mode-truth {
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.65), rgba(122, 92, 255, 0.55));
+      opacity: 0.9;
+    }
+
+    .spinner-glow-aura.mode-dare {
+      background: linear-gradient(135deg, rgba(255, 42, 95, 0.65), rgba(255, 123, 0, 0.55));
+      opacity: 0.9;
+    }
+
+    .spinner-3d {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 290px;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease;
+      will-change: transform;
+    }
+
+    .spinner-card {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      border-radius: 26px;
+      padding: 28px 28px 26px;
+      background:
+        linear-gradient(145deg, rgba(22, 18, 44, 0.88), rgba(10, 9, 24, 0.94));
+      border: 2px solid rgba(157, 78, 221, 0.55);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        inset 0 0 30px rgba(157, 78, 221, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+      overflow: hidden;
+      backface-visibility: visible;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .spinner-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.08) 45%, transparent 70%);
+      transform: translateX(-100%);
+      animation: sheen 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sheen {
+      0%, 70% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .spinner-card.mode-truth {
+      border-color: var(--truth-1);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        0 0 34px rgba(0, 210, 255, 0.45),
+        inset 0 0 36px rgba(0, 210, 255, 0.18);
+    }
+
+    .spinner-card.mode-dare {
+      border-color: var(--dare-1);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.65),
+        0 0 34px rgba(255, 42, 95, 0.45),
+        inset 0 0 36px rgba(255, 123, 0, 0.18);
+    }
+
+    /* Corner decorative brackets */
+    .corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+    }
+    .c-tl { top: 12px; left: 12px; border-right: none; border-bottom: none; border-radius: 6px 0 0 0; }
+    .c-tr { top: 12px; right: 12px; border-left: none; border-bottom: none; border-radius: 0 6px 0 0; }
+    .c-bl { bottom: 12px; left: 12px; border-right: none; border-top: none; border-radius: 0 0 0 6px; }
+    .c-br { bottom: 12px; right: 12px; border-left: none; border-top: none; border-radius: 0 0 6px 0; }
+
+    /* Big Truth/Dare Label */
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 26px;
+      border-radius: 999px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.95rem, 2.2vw, 1.35rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #9d4edd, #ff2bd6);
+      color: #fff;
+      box-shadow: 0 0 22px rgba(255, 43, 214, 0.45);
+      transition: all 0.3s ease;
+    }
+
+    .result-badge.truth {
+      background: linear-gradient(90deg, var(--truth-1), var(--truth-2));
+      box-shadow: 0 0 24px var(--truth-glow);
+    }
+
+    .result-badge.dare {
+      background: linear-gradient(90deg, var(--dare-1), var(--dare-2));
+      box-shadow: 0 0 24px var(--dare-glow);
+    }
+
+    /* Main Question Text */
+    .result-text {
+      font-size: clamp(1.25rem, 3vw, 1.9rem);
+      font-weight: 700;
+      line-height: 1.42;
+      max-width: 620px;
+      color: #ffffff;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.15s ease, transform 0.2s ease;
+      word-break: break-word;
+    }
+
+    .result-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .spinner-card.pop-win {
+      animation: winPop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+
+    @keyframes winPop {
+      0% { transform: scale(0.94); }
+      55% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    /* Progress bar inside card while spinning */
+    .spin-progress-wrap {
+      width: 68%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .spin-progress-wrap.active {
+      opacity: 1;
+    }
+
+    .spin-progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00d2ff, #ff2bd6, #ff7b00);
+      transition: width 0.08s linear;
+    }
+
+    /* Buttons Area */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .spin-btn {
+      position: relative;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      padding: 17px 38px;
+      border-radius: 18px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: linear-gradient(90deg, #ff2a5f, #ff7b00, #9d4edd, #00d2ff);
+      background-size: 260% 100%;
+      animation: btnGradient 5s linear infinite;
+      box-shadow:
+        0 10px 30px rgba(255, 42, 95, 0.4),
+        0 0 24px rgba(157, 78, 221, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+    }
+
+    @keyframes btnGradient {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 260% 50%; }
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow:
+        0 14px 36px rgba(255, 42, 95, 0.55),
+        0 0 34px rgba(0, 210, 255, 0.55);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+    }
+
+    .secondary-btn {
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(18, 15, 36, 0.72);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 15px 22px;
+      border-radius: 16px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: all 0.25s ease;
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* History Section */
+    .history-panel {
+      width: 100%;
+      max-width: 740px;
+      padding: 16px 20px;
+      border-radius: 20px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #dedcfa;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-empty {
+      font-size: 0.88rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.86rem;
+      line-height: 1.4;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tag {
+      flex-shrink: 0;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .tag.truth {
+      background: rgba(0, 210, 255, 0.2);
+      color: #7eeeff;
+      border: 1px solid rgba(0, 210, 255, 0.45);
+    }
+
+    .tag.dare {
+      background: rgba(255, 42, 95, 0.2);
+      color: #ff9eb5;
+      border: 1px solid rgba(255, 42, 95, 0.45);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+      .app {
+        padding: 14px 12px 28px;
+        gap: 14px;
+      }
+      .top-bar {
+        justify-content: center;
+        text-align: center;
+      }
+      .spinner-card, .spinner-3d {
+        min-height: 250px;
+      }
+      .spinner-card {
+        padding: 22px 18px;
+      }
+      .spin-btn {
+        width: 100%;
+        padding: 16px 24px;
+      }
+      .secondary-btn {
+        flex: 1;
+        padding: 13px 14px;
+      }
+      .bg-name {
+        opacity: 0.52;
+      }
+      .name-1 { top: 2%; left: 3%; }
+      .name-2 { top: 2%; right: 3%; }
+      .name-3 { bottom: 2%; left: 3%; }
+      .name-4 { bottom: 2%; right: 3%; }
+    }
+  </style>
 </head>
-
 <body>
-<canvas id="world"></canvas>
-<div class="overlay"></div>
+  <div class="bg-layer"></div>
+  <div class="bg-overlay"></div>
 
-<div class="header">
- <span>✦ OPERATION PUNNU</span>
- <span id="status">SPACE MISSION</span>
-</div>
+  <div class="names-backdrop" aria-hidden="true">
+    <div class="bg-name name-1">PUNNU CHAMAR</div>
+    <div class="bg-name name-2">GANSHU</div>
+    <div class="bg-name name-3">GAGAN</div>
+    <div class="bg-name name-4">NUPUR</div>
+  </div>
 
-<div id="progressBox">
- MISSION PROGRESS
- <div style="background:#ffffff22;height:5px;margin-top:8px">
- <div id="bar"></div></div>
- <div id="stage">Waiting for launch...</div>
-</div>
+  <canvas id="confetti-canvas"></canvas>
 
-<div class="panel" id="intro">
- <small style="color:#69e7ff;letter-spacing:4px">DEEP SPACE MISSION</small>
- <h1>FIND THE <span>LEGEND</span></h1>
- <p>Through the universe, past the stars, into India...
- One legendary person awaits.</p>
- <button onclick="startMission()">START MISSION 🚀</button>
-</div>
+  <main class="app">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>TRUTH &amp; DARE 3D</h1>
+      </div>
+      <div class="top-controls">
+        <div class="stat-pill">Total Spins: <span id="spin-count">0</span></div>
+        <button id="sound-toggle" class="mini-btn" type="button">🔊 Sound: ON</button>
+        <button id="reset-btn" class="mini-btn" type="button">↺ Reset</button>
+      </div>
+    </header>
 
-<div class="panel hidden" id="india">
- <h1>HELLO <span>INDIA 🇮🇳</span></h1>
- <p>Target region detected. The legendary Punnu is somewhere in this fictional universe.</p>
- <button onclick="enterIndia()">ZOOM INTO INDIA ↓</button>
-</div>
+    <section class="stage">
+      <div class="spinner-perspective">
+        <div id="spinner-aura" class="spinner-glow-aura"></div>
+        <div id="spinner-3d" class="spinner-3d">
+          <div id="spinner-card" class="spinner-card">
+            <span class="corner c-tl"></span>
+            <span class="corner c-tr"></span>
+            <span class="corner c-bl"></span>
+            <span class="corner c-br"></span>
 
-<div class="panel hidden" id="target">
- <small style="color:#69e7ff">LEGEND DETECTED</small>
- <h1>PUNNU <span>RAJPAAL</span></h1>
- <p>Confidence: 100%. Logic: Still loading...</p>
- <button onclick="visitHouse()">VISIT THE HOUSE 🏠</button>
-</div>
+            <div id="result-badge" class="result-badge">READY TO PLAY</div>
+            <div id="result-text" class="result-text">Tap the button below to spin the 3D Truth &amp; Dare card!</div>
+            <div id="result-sub" class="result-sub">20 Truths • 15 Dares • Smart No-Repeat</div>
 
-<div class="panel hidden" id="roast">
- <small style="color:#69e7ff">MISSION COMPLETED</small>
- <h1>HOUSE OF <span>PUNNU</span></h1>
- <p>Welcome to the headquarters of overconfidence 😂</p>
+            <div id="progress-wrap" class="spin-progress-wrap">
+              <div id="progress-bar" class="spin-progress-bar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
 
- <div id="roasts">
- <div class="roast"><b>BRAIN STATUS</b>Searching for brain cells...</div>
- <div class="roast"><b>SPECIAL TALENT</b>2-minute work takes 2 hours.</div>
- <div class="roast"><b>DAILY ACHIEVEMENT</b>Woke up and needed a break.</div>
- <div class="roast"><b>OFFICIAL TITLE</b>CEO of unnecessary drama.</div>
- </div>
+      <div class="actions">
+        <button id="spin-btn" class="spin-btn" type="button">🔥 SPIN THE WHEEL 🔥</button>
+        <button id="spin-again-btn" class="secondary-btn" type="button" disabled>🔄 Spin Again</button>
+      </div>
+    </section>
 
- <button onclick="moreRoast()">MORE ROASTS 😂</button>
- <button onclick="location.reload()">RESTART ↻</button>
-</div>
+    <section class="history-panel">
+      <div class="history-header">
+        <span>Last 5 Results</span>
+        <span id="history-count">0 / 5</span>
+      </div>
+      <div id="history-list" class="history-list">
+        <div class="history-empty">No spins yet. Start the game to see history!</div>
+      </div>
+    </section>
+  </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    // Truth and Dare Database (All 15 Dares & 20 Truths)
+    const DARES = [
+      "Papa se bolo ki mujhe apni saari property mere naam karwani hai. 😂",
+      "Mummy ke saamne dramatic crying ki acting karo, jaise tumhare saath bahut badi tragedy ho gayi ho.",
+      "Achanak gusse mein zor-zor se acting karo, taaki gharwale uthkar dekhne aa jaayein.",
+      "Kitchen mein paani ka glass gira do (sirf safe jagah par aur bina glass tode).",
+      "Bathroom mein jaakar zor-zor se chillao aur sabko confuse kar do.",
+      "Punnu ya Nupur ke saath fake ladai karo, jaise tum dono kisi bahut badi baat par lad rahe ho. 😂",
+      "Kisi ke room ka door zor-zor se knock karo aur phir bilkul innocent bankar khade ho jao.",
+      "Sabke rooms ki lights ek-ek karke on karo aur bolo ki emergency family meeting hai.",
+      "Papa ki exact acting aur unki bolne ki style copy karo.",
+      "Apne siblings ke saamne full volume mein crazy dance karo.",
+      "Mummy ke saamne aise behave karo jaise tumne koi bahut bada secret chhupa rakha hai.",
+      "Punnu aur Nupur ke saamne dramatic villain entry maaro.",
+      "Papa ki tarah ghar mein round lagao aur sabko instructions do.",
+      "Sabko ek jagah bulaakar announce karo ki tum ghar chhodkar ja rahe ho (sirf acting!).",
+      "Mummy ke saamne 2 minute tak bina wajah dramatic acting karo."
+    ];
 
-<script>
-// ===============================
-// THREE.JS SPACE WORLD
-// ===============================
+    const TRUTHS = [
+      "Tumhare crush ka naam kya hai? ❤️",
+      "Tumhare ex ka naam kya hai?",
+      "Kya tumne kabhi apne crush ke saath date ki hai?",
+      "Kya tumne kabhi bachpan mein underwear mein susu kiya hai?",
+      "Kya tumne kabhi school mein galti se kapdon mein susu kiya hai?",
+      "Kya school mein kabhi kisi se ladai hui hai aur tum pit gaye ho?",
+      "Kya tumne kabhi Papa ke paise chupke se liye hain?",
+      "Kya tumne kabhi kisi ke saath dhokebaazi ki hai?",
+      "Kya kabhi gobar mein pair pada hai?",
+      "Kya tumne kabhi girlfriend banayi hai?",
+      "Kya tumne kabhi boyfriend banaya hai?",
+      "Kya tumne kabhi apne crush ko secretly stalk kiya hai?",
+      "Kya tumne kabhi Mummy-Papa se koi badi baat chhupayi hai?",
+      "Kya tumne kabhi kisi friend ke baare mein peeche se gossip ki hai?",
+      "Kya tumne kabhi kisi ko impress karne ke liye jhooth bola hai?",
+      "Kya tumne kabhi kisi ka message padhkar jaanbujhkar reply nahi kiya?",
+      "Kya tumhe kabhi apne hi best friend ke crush par crush hua hai?",
+      "Kya tumne kabhi kisi ko galti se galat naam se bula diya hai?",
+      "Kya tumne kabhi kisi ki photo bina bataye kheechi hai?",
+      "Kya tumne kabhi kisi se sorry bola hai, jabki galti tumhari nahi thi? 😂"
+    ];
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x020611);
+    const ALL_ITEMS = [
+      ...TRUTHS.map((text, idx) => ({ id: `T-${idx}`, type: 'TRUTH', text })),
+      ...DARES.map((text, idx) => ({ id: `D-${idx}`, type: 'DARE', text }))
+    ];
 
-const camera=new THREE.PerspectiveCamera(
-45,innerWidth/innerHeight,0.1,2000
-);
-camera.position.set(0,0,15);
+    // DOM Elements
+    const spinner3d = document.getElementById('spinner-3d');
+    const spinnerCard = document.getElementById('spinner-card');
+    const spinnerAura = document.getElementById('spinner-aura');
+    const resultBadge = document.getElementById('result-badge');
+    const resultText = document.getElementById('result-text');
+    const resultSub = document.getElementById('result-sub');
+    const progressWrap = document.getElementById('progress-wrap');
+    const progressBar = document.getElementById('progress-bar');
 
-const renderer=new THREE.WebGLRenderer({
-canvas:document.getElementById("world"),
-antialias:true
-});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    const spinBtn = document.getElementById('spin-btn');
+    const spinAgainBtn = document.getElementById('spin-again-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const soundToggleBtn = document.getElementById('sound-toggle');
+    const spinCountEl = document.getElementById('spin-count');
+    const historyListEl = document.getElementById('history-list');
+    const historyCountEl = document.getElementById('history-count');
 
-scene.add(new THREE.AmbientLight(0x8298c4,1.3));
+    // Game State
+    let isSpinning = false;
+    let totalSpins = 0;
+    let soundEnabled = true;
+    let recentIds = [];
+    let history = [];
+    let audioCtx = null;
 
-const sunlight=new THREE.PointLight(0xffd28a,3,300);
-sunlight.position.set(-20,12,-30);
-scene.add(sunlight);
+    // Web Audio API Synthesizer (No external audio files)
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
 
-// SUN
-const sun=new THREE.Mesh(
-new THREE.SphereGeometry(3,48,48),
-new THREE.MeshBasicMaterial({color:0xffc46b})
-);
-sun.position.set(-23,13,-65);
-scene.add(sun);
+    function playClickSound() {
+      if (!soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.06);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    }
 
-// SUN GLOW
-const glow=new THREE.Sprite(
-new THREE.SpriteMaterial({
-color:0xffa33d,
-transparent:true,
-opacity:.5
-})
-);
-glow.position.copy(sun.position);
-glow.scale.set(22,22,1);
-scene.add(glow);
+    function playTickSound(progress = 0) {
+      if (!soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const baseFreq = 680 - progress * 240;
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.035);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.045);
+    }
 
-// STARS
-const starGeometry=new THREE.BufferGeometry();
-const starPositions=[];
-for(let i=0;i<3000;i++){
-starPositions.push(
-(Math.random()-.5)*600,
-(Math.random()-.5)*400,
-(Math.random()-.5)*500
-);
-}
-starGeometry.setAttribute(
-"position",
-new THREE.Float32BufferAttribute(starPositions,3)
-);
-const stars=new THREE.Points(
-starGeometry,
-new THREE.PointsMaterial({color:0xffffff,size:.65})
-);
-scene.add(stars);
+    function playMechanicalSpinHum(durationSec) {
+      if (!soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
 
-// PROCEDURAL EARTH TEXTURE
-function earthTexture(){
-const c=document.createElement("canvas");
-c.width=2048;c.height=1024;
-const ctx=c.getContext("2d");
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(95, now);
+      osc.frequency.exponentialRampToValueAtTime(190, now + durationSec * 0.25);
+      osc.frequency.exponentialRampToValueAtTime(65, now + durationSec);
 
-const ocean=ctx.createLinearGradient(0,0,0,1024);
-ocean.addColorStop(0,"#0b315c");
-ocean.addColorStop(.5,"#0879a9");
-ocean.addColorStop(1,"#061d43");
-ctx.fillStyle=ocean;
-ctx.fillRect(0,0,2048,1024);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(360, now);
 
-const continents=[
-[[210,230],[280,155],[390,135],[470,205],[455,300],[400,365],[370,470],[300,430],[270,345]],
-[[430,470],[500,500],[545,610],[520,745],[470,865],[420,780]],
-[[850,210],[955,160],[1070,185],[1135,260],[1095,340],[1005,350]],
-[[970,380],[1090,355],[1160,430],[1130,565],[1075,735],[1005,790]],
-[[1190,210],[1320,145],[1510,175],[1640,270],[1580,360],[1450,380],[1370,330]],
-[[1460,490],[1560,460],[1645,535],[1615,650],[1530,710]]
-];
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
 
-continents.forEach(points=>{
-ctx.beginPath();
-points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));
-ctx.closePath();
-ctx.fillStyle="#588c5a";
-ctx.fill();
-});
+      osc.connect(filter).connect(gain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.05);
+    }
 
-return new THREE.CanvasTexture(c);
-}
+    function playFinalStopSound() {
+      if (!soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const freqs = [261.63, 329.63, 392.0, 523.25];
+      freqs.forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + i * 0.055);
+        gain.gain.setValueAtTime(0.14, now + i * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.45);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now + i * 0.055);
+        osc.stop(now + i * 0.055 + 0.48);
+      });
+    }
 
-// EARTH
-const earth=new THREE.Mesh(
-new THREE.SphereGeometry(4,80,80),
-new THREE.MeshPhongMaterial({
-map:earthTexture(),
-shininess:35,
-specular:0x3979a5
-})
-);
-scene.add(earth);
+    function playPopSound() {
+      if (!soundEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.09);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    }
 
-// ATMOSPHERE
-const atmosphere=new THREE.Mesh(
-new THREE.SphereGeometry(4.15,64,64),
-new THREE.MeshBasicMaterial({
-color:0x38aaff,
-transparent:true,
-opacity:.18,
-side:THREE.BackSide
-})
-);
-scene.add(atmosphere);
+    // Smart random picker avoiding last 3 results
+    function pickRandomItem() {
+      const available = ALL_ITEMS.filter(item => !recentIds.includes(item.id));
+      const pool = available.length > 0 ? available : ALL_ITEMS;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
 
-// CLOUDS
-const clouds=new THREE.Mesh(
-new THREE.SphereGeometry(4.06,64,64),
-new THREE.MeshPhongMaterial({
-color:0xffffff,
-transparent:true,
-opacity:.22
-})
-);
-scene.add(clouds);
+    function applyCardTheme(type) {
+      spinnerCard.classList.remove('mode-truth', 'mode-dare');
+      spinnerAura.classList.remove('mode-truth', 'mode-dare');
+      resultBadge.classList.remove('truth', 'dare');
 
-// ALIEN UFO
-const ufo=new THREE.Group();
+      if (type === 'TRUTH') {
+        spinnerCard.classList.add('mode-truth');
+        spinnerAura.classList.add('mode-truth');
+        resultBadge.classList.add('truth');
+        resultBadge.textContent = '💙 TRUTH';
+      } else if (type === 'DARE') {
+        spinnerCard.classList.add('mode-dare');
+        spinnerAura.classList.add('mode-dare');
+        resultBadge.classList.add('dare');
+        resultBadge.textContent = '🔥 DARE';
+      } else {
+        resultBadge.textContent = 'READY TO PLAY';
+      }
+    }
 
-const saucer=new THREE.Mesh(
-new THREE.SphereGeometry(1,32,16),
-new THREE.MeshStandardMaterial({
-color:0x9eabbc,
-metalness:.9,
-roughness:.2
-})
-);
-saucer.scale.set(1.5,.22,1);
-ufo.add(saucer);
+    function renderHistory() {
+      historyCountEl.textContent = `${history.length} / 5`;
+      if (history.length === 0) {
+        historyListEl.innerHTML = '<div class="history-empty">No spins yet. Start the game to see history!</div>';
+        return;
+      }
+      historyListEl.innerHTML = history.map(item => `
+        <div class="history-item">
+          <span class="tag ${item.type.toLowerCase()}">${item.type}</span>
+          <span>${item.text}</span>
+        </div>
+      `).join('');
+    }
 
-const dome=new THREE.Mesh(
-new THREE.SphereGeometry(.45,24,16),
-new THREE.MeshStandardMaterial({
-color:0x55eaff,
-emissive:0x087d9c
-})
-);
-dome.position.y=.2;
-ufo.add(dome);
+    // Confetti Particle System
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let confettiAnimId = null;
 
-ufo.position.set(8,5,-20);
-scene.add(ufo);
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
 
-// UFO LIGHTS
-for(let i=0;i<8;i++){
-const light=new THREE.Mesh(
-new THREE.SphereGeometry(.09,12,8),
-new THREE.MeshBasicMaterial({
-color:i%2?0x55eaff:0xffd36a
-})
-);
-const a=i/8*Math.PI*2;
-light.position.set(Math.cos(a)*1.2,-.08,Math.sin(a));
-ufo.add(light);
-}
+    function burstConfetti(type) {
+      const colors = type === 'TRUTH'
+        ? ['#00d2ff', '#7a5cff', '#b8f2ff', '#ffffff', '#9d4edd']
+        : ['#ff2a5f', '#ff7b00', '#ffd166', '#ffffff', '#ff2bd6'];
 
-// FLOATING SPACE PARTICLES
-const particles=new THREE.Group();
-scene.add(particles);
+      const originX = window.innerWidth / 2;
+      const originY = window.innerHeight * 0.45;
 
-for(let i=0;i<50;i++){
-const p=new THREE.Mesh(
-new THREE.SphereGeometry(.035,8,8),
-new THREE.MeshBasicMaterial({color:0x8deaff})
-);
-p.position.set(
-(Math.random()-.5)*25,
-(Math.random()-.5)*16,
--5-Math.random()*20
-);
-particles.add(p);
-}
+      for (let i = 0; i < 85; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 4 + Math.random() * 10;
+        particles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: 5 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 14,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.01
+        });
+      }
 
-// FICTIONAL TOWN
-const town=new THREE.Group();
-scene.add(town);
-town.visible=false;
+      if (!confettiAnimId) animateConfetti();
+    }
 
-const floor=new THREE.Mesh(
-new THREE.PlaneGeometry(35,30),
-new THREE.MeshStandardMaterial({color:0x263b35})
-);
-floor.rotation.x=-Math.PI/2;
-floor.position.y=-2;
-town.add(floor);
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.life > 0);
 
-function building(x,z,w,h,color){
-const b=new THREE.Mesh(
-new THREE.BoxGeometry(w,h,4),
-new THREE.MeshStandardMaterial({color})
-);
-b.position.set(x,h/2-2,z);
-town.add(b);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22; // gravity
+        p.vx *= 0.99;
+        p.rotation += p.vr;
+        p.life -= p.decay;
 
-const roof=new THREE.Mesh(
-new THREE.ConeGeometry(w*.8,.8,4),
-new THREE.MeshStandardMaterial({color:0x923d36})
-);
-roof.position.set(x,h-1.6,z);
-roof.rotation.y=Math.PI/4;
-town.add(roof);
-}
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      }
 
-building(-7,-4,4,5,0xd58b55);
-building(7,-5,4,6,0x8e9cb4);
-building(-10,5,3,4,0x83a58a);
-building(10,5,4,5,0xc77b73);
-building(0,-5,5,4.5,0xf0b65c);
+      if (particles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
 
-// ANIMATION LOOP
-function animate(){
-requestAnimationFrame(animate);
+    // Main 3D Rectangular Spin Logic
+    function startSpin() {
+      if (isSpinning) return;
+      isSpinning = true;
+      playClickSound();
 
-earth.rotation.y+=.0008;
-clouds.rotation.y+=.0011;
+      spinBtn.disabled = true;
+      spinAgainBtn.disabled = true;
+      resetBtn.disabled = true;
+      spinnerCard.classList.remove('pop-win');
+      progressWrap.classList.add('active');
+      progressBar.style.width = '0%';
+      resultSub.textContent = 'Spinning... Who gets the next challenge?';
 
-stars.rotation.y+=.00003;
+      const finalItem = pickRandomItem();
+      const totalDuration = 3600; // ms
+      playMechanicalSpinHum(totalDuration / 1000);
 
-ufo.position.x-=.012;
-if(ufo.position.x < -13)ufo.position.x=13;
-ufo.position.y=5+Math.sin(Date.now()*.001)*.3;
+      const startTime = performance.now();
+      let lastSwap = 0;
 
-particles.children.forEach(p=>{
-p.position.y+=.002;
-if(p.position.y>10)p.position.y=-10;
-});
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
 
-renderer.render(scene,camera);
-}
-animate();
+      function frame(now) {
+        const elapsed = now - startTime;
+        const rawProgress = Math.min(elapsed / totalDuration, 1);
+        const eased = easeOutCubic(rawProgress);
 
-window.addEventListener("resize",()=>{
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
-});
+        // Smooth 3D rotation (multiple flips settling cleanly at 0 deg)
+        const totalDegrees = 2160; // 6 full flips
+        const rotX = (1 - eased) * totalDegrees;
+        const wobbleY = Math.sin(rawProgress * Math.PI * 10) * (1 - rawProgress) * 14;
+        const scale = 0.96 + 0.04 * Math.sin(rawProgress * Math.PI);
 
-// ===============================
-// MISSION SEQUENCES
-// ===============================
+        spinner3d.style.transform = `rotateX(${rotX}deg) rotateY(${wobbleY}deg) scale(${scale})`;
+        progressBar.style.width = `${Math.round(rawProgress * 100)}%`;
 
-function show(id){
-["intro","india","target","roast"].forEach(x=>{
-document.getElementById(x).classList.add("hidden");
-});
-document.getElementById(id).classList.remove("hidden");
-}
+        // Dynamic swap interval: fast at start, gradually slowing down
+        const swapInterval = 55 + Math.pow(rawProgress, 2.2) * 320;
+        if (now - lastSwap >= swapInterval && rawProgress < 0.98) {
+          lastSwap = now;
+          const randomPreview = ALL_ITEMS[Math.floor(Math.random() * ALL_ITEMS.length)];
+          applyCardTheme(randomPreview.type);
+          resultText.textContent = randomPreview.text;
+          playTickSound(rawProgress);
+        }
 
-function progress(n,text){
-document.getElementById("bar").style.width=n+"%";
-document.getElementById("stage").textContent=text;
-}
+        if (rawProgress < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          finishSpin(finalItem);
+        }
+      }
 
-function zoom(x,y,z,duration){
-return new Promise(resolve=>{
-gsap.to(camera.position,{
-x,y,z,duration,
-ease:"power3.inOut",
-onComplete:resolve
-});
-});
-}
+      requestAnimationFrame(frame);
+    }
 
-async function startMission(){
-show("");
-progress(20,"Leaving the atmosphere...");
-await zoom(0,0,9,3);
-await zoom(0,0,6,4);
-progress(40,"Scanning Earth...");
-await zoom(1,.5,5,3);
-show("india");
-}
+    function finishSpin(item) {
+      spinner3d.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      progressBar.style.width = '100%';
 
-async function enterIndia(){
-show("");
-progress(65,"Entering fictional India...");
-await zoom(0,0,4,2);
-earth.visible=false;
-clouds.visible=false;
-atmosphere.visible=false;
-town.visible=true;
-camera.position.set(0,8,20);
-camera.lookAt(0,0,0);
-await zoom(0,5,12,3);
-progress(85,"LEGEND DETECTED!");
-show("target");
-}
+      applyCardTheme(item.type);
+      resultText.textContent = item.text;
+      resultSub.textContent = item.type === 'TRUTH'
+        ? 'Answer honestly! No lying allowed 😉'
+        : 'Complete the dare in full style! 🎬';
 
-async function visitHouse(){
-show("");
-progress(100,"MISSION COMPLETED!");
-await zoom(0,2,7,3);
-show("roast");
-}
+      spinnerCard.classList.add('pop-win');
+      playPopSound();
+      playFinalStopSound();
+      burstConfetti(item.type);
 
-// MORE ROASTS
-const jokes=[
-["WIFI STATUS","Even the Wi-Fi needs a break after hearing his plans."],
-["CONFIDENCE","Confidence: Unlimited. Logic: Not found."],
-["TIME MANAGEMENT","Says 2 minutes in a different time zone."],
-["SPECIAL SKILL","Can turn a simple story into a 3-hour movie."],
-["PERSONALITY","Premium attitude. Free trial of common sense."],
-["FINAL VERDICT","A rare legend. Even Google cannot explain him."]
-];
+      // Update counters & history
+      totalSpins += 1;
+      spinCountEl.textContent = totalSpins;
 
-let jokeIndex=0;
+      recentIds.push(item.id);
+      if (recentIds.length > 3) recentIds.shift();
 
-function moreRoast(){
-const j=jokes[jokeIndex++%jokes.length];
-const card=document.createElement("div");
-card.className="roast";
-card.innerHTML="<b>"+j[0]+"</b>"+j[1];
-document.getElementById("roasts").prepend(card);
-}
-</script>
+      history.unshift(item);
+      if (history.length > 5) history.pop();
+      renderHistory();
+
+      setTimeout(() => {
+        progressWrap.classList.remove('active');
+        progressBar.style.width = '0%';
+      }, 450);
+
+      isSpinning = false;
+      spinBtn.disabled = false;
+      spinAgainBtn.disabled = false;
+      resetBtn.disabled = false;
+    }
+
+    function resetGame() {
+      if (isSpinning) return;
+      playClickSound();
+      totalSpins = 0;
+      recentIds = [];
+      history = [];
+      spinCountEl.textContent = '0';
+      applyCardTheme(null);
+      resultText.textContent = 'Tap the button below to spin the 3D Truth & Dare card!';
+      resultSub.textContent = '20 Truths • 15 Dares • Smart No-Repeat';
+      spinner3d.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      spinAgainBtn.disabled = true;
+      renderHistory();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+      soundToggleBtn.classList.toggle('sound-off', !soundEnabled);
+      if (soundEnabled) playClickSound();
+    }
+
+    // Event Listeners
+    spinBtn.addEventListener('click', startSpin);
+    spinAgainBtn.addEventListener('click', startSpin);
+    resetBtn.addEventListener('click', resetGame);
+    soundToggleBtn.addEventListener('click', toggleSound);
+  </script>
 </body>
 </html>
