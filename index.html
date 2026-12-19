@@ -1254,6 +1254,88 @@
 </script>
 <!-- END DICE & RANDOM NAME ADD-ON -->
 
+const DARES = [
+  "Papa se bolo ki mujhe apni saari property mere naam karwani hai. 😂",
+  "Mummy ke saamne dramatic crying ki acting karo, jaise tumhare saath bahut badi tragedy ho gayi ho.",
+  "Achanak gusse mein zor-zor se acting karo, taaki gharwale uthkar dekhne aa jaayein.",
+  "Kitchen mein paani ka glass gira do (bina glass tode aur kisi ko phislaaye).",
+  "Bathroom mein jaakar zor-zor se chillao aur sabko confuse kar do, bina kisi ko sach mein daraye.",
+  "Punnu ya Nupur ke saath fake ladai karo, jaise tum dono kisi bahut badi baat par lad rahe ho. 😂",
+  "Kisi ke room ka door zor-zor se knock karo aur phir bilkul innocent bankar khade ho jao.",
+  "Sabke rooms ki lights ek-ek karke on karo aur bolo ki emergency family meeting hai (sabki permission se).",
+  "Papa ki exact acting aur unki bolne ki style copy karo.",
+  "Apne siblings ke saamne full volume mein crazy dance karo.",
+  "Mummy ke saamne aise behave karo jaise tumne koi bahut bada secret chhupa rakha hai.",
+  "Punnu aur Nupur ke saamne dramatic villain entry maaro.",
+  "Papa ki tarah ghar mein round lagao aur sabko funny instructions do.",
+  "Sabko ek jagah bulaakar announce karo ki tum ghar chhodkar ja rahe ho (sirf acting!).",
+  "Mummy ke saamne 2 minute tak bina wajah dramatic acting karo.",
+  "Apne boyfriend ko call karo aur bilkul seriously propose karo. 😂",
+  "Apne crush ko call karke serious romantic proposal do (sirf tab jab woh comfortable ho aur prank ki sachchai baad mein bata dena).",
+  "Kisi friend ko call karke filmy style mein propose karo.",
+  "Apne siblings ke saamne ek emotional breakup scene act karo.",
+  "Papa ke saamne apni imaginary shaadi ki announcement karo."
+];
+
+const TRUTHS = [
+  "Tumhare crush ka naam kya hai? ❤️",
+  "Tumhare ex ka naam kya hai?",
+  "Kya tumne kabhi apne crush ke saath date ki hai?",
+  "Kya tumne kabhi bachpan mein underwear mein susu kiya hai?",
+  "Kya tumne kabhi school mein galti se kapdon mein susu kiya hai?",
+  "Kya school mein kabhi kisi se ladai hui hai aur tum pit gaye ho?",
+  "Kya tumne kabhi Papa ke paise chupke se liye hain?",
+  "Kya tumne kabhi kisi ke saath dhokebaazi ki hai?",
+  "Kya kabhi gobar mein pair pada hai?",
+  "Kya tumne kabhi girlfriend banayi hai?",
+  "Kya tumne kabhi boyfriend banaya hai?",
+  "Kya tumne kabhi apne crush ko secretly stalk kiya hai?",
+  "Kya tumne kabhi Mummy-Papa se koi badi baat chhupayi hai?",
+  "Kya tumne kabhi kisi friend ke baare mein peeche se gossip ki hai?",
+  "Kya tumne kabhi kisi ko impress karne ke liye jhooth bola hai?",
+  "Kya tumne kabhi kisi ka message padhkar jaanbujhkar reply nahi kiya?",
+  "Kya tumhe kabhi apne hi best friend ke crush par crush hua hai?",
+  "Kya tumne kabhi kisi ko galti se galat naam se bula diya hai?",
+  "Kya tumne kabhi kisi ki photo bina bataye kheechi hai?",
+  "Kya tumne kabhi kisi se sorry bola hai, jabki galti tumhari nahi thi? 😂"
+];
+
+// End / last ke dares zyada aayein (weighted pick) + Truth same
+function pickWeightedItem() {
+  const recentIds = window.recentIds || [];
+  const truthPool = TRUTHS.map((text, idx) => ({ id: `T-${idx}`, type: 'TRUTH', text }));
+  const darePool = DARES.map((text, idx) => ({
+    id: `D-${idx}`,
+    type: 'DARE',
+    text,
+    weight: idx >= 12 ? 3.5 : 1 // last dares (#13-#20) zyada aayein
+  }));
+
+  const pickType = Math.random() < 0.5 ? 'TRUTH' : 'DARE';
+
+  if (pickType === 'TRUTH') {
+    const filtered = truthPool.filter(item => !recentIds.includes(item.id));
+    const pool = filtered.length ? filtered : truthPool;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  const filteredDares = darePool.filter(item => !recentIds.includes(item.id));
+  const pool = filteredDares.length ? filteredDares : darePool;
+  const totalWeight = pool.reduce((sum, d) => sum + d.weight, 0);
+  let r = Math.random() * totalWeight;
+  for (const d of pool) {
+    r -= d.weight;
+    if (r <= 0) return { id: d.id, type: d.type, text: d.text };
+  }
+  return { id: pool[pool.length - 1].id, type: 'DARE', text: pool[pool.length - 1].text };
+}
+
+if (typeof window !== 'undefined') {
+  window.DARES = DARES;
+  window.TRUTHS = TRUTHS;
+  window.pickWeightedItem = pickWeightedItem;
+}
+
   
 </body>
 </html>
