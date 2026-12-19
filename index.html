@@ -1120,5 +1120,140 @@
     resetBtn.addEventListener('click', resetGame);
     soundToggleBtn.addEventListener('click', toggleSound);
   </script>
+
+<!-- DICE & RANDOM NAME ADD-ON -->
+<style>
+  .dice-addon {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 50;
+    width: 240px;
+    padding: 14px;
+    border-radius: 18px;
+    background: rgba(14, 12, 28, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(157, 78, 221, 0.55);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 210, 255, 0.25);
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+  }
+
+  .dice-box {
+    font-size: 3.2rem;
+    line-height: 1;
+    margin: 6px 0 8px;
+    display: inline-block;
+    transition: transform 0.2s ease;
+    text-shadow: 0 0 18px rgba(0, 210, 255, 0.65);
+  }
+
+  .dice-rolling {
+    animation: diceSpin 0.6s linear infinite;
+  }
+
+  @keyframes diceSpin {
+    0% { transform: rotate(0deg) scale(1.08); }
+    50% { transform: rotate(180deg) scale(0.95); }
+    100% { transform: rotate(360deg) scale(1.08); }
+  }
+
+  .dice-name-result {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    min-height: 24px;
+    margin-bottom: 10px;
+    color: #00e5ff;
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+    letter-spacing: 0.06em;
+  }
+
+  .dice-btn {
+    width: 100%;
+    cursor: pointer;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(90deg, #ff2a5f, #9d4edd, #00d2ff);
+    box-shadow: 0 6px 18px rgba(255, 42, 95, 0.35);
+    transition: transform 0.2s ease;
+  }
+
+  .dice-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .dice-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 640px) {
+    .dice-addon {
+      right: 10px;
+      bottom: 10px;
+      width: 185px;
+      padding: 10px;
+    }
+    .dice-box {
+      font-size: 2.5rem;
+    }
+  }
+</style>
+
+<div class="dice-addon">
+  <div id="dice-icon" class="dice-box">🎲</div>
+  <div id="dice-name" class="dice-name-result">TAP TO ROLL</div>
+  <button id="dice-roll-btn" class="dice-btn" type="button">ROLL DICE</button>
+</div>
+
+<script>
+  (function () {
+    const DICE_NAMES = [
+      "PUNNY CHAMAR",
+      "GAGAN",
+      "GANSHU",
+      "NUPUR"
+    ];
+    const DICE_FACES = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+    const diceIcon = document.getElementById("dice-icon");
+    const diceName = document.getElementById("dice-name");
+    const diceRollBtn = document.getElementById("dice-roll-btn");
+
+    diceRollBtn.addEventListener("click", () => {
+      diceRollBtn.disabled = true;
+      diceIcon.classList.add("dice-rolling");
+      diceName.textContent = "ROLLING...";
+
+      let count = 0;
+      const interval = setInterval(() => {
+        diceIcon.textContent = DICE_FACES[Math.floor(Math.random() * DICE_FACES.length)];
+        count++;
+        if (count >= 10) {
+          clearInterval(interval);
+          diceIcon.classList.remove("dice-rolling");
+
+          const randomFace = Math.floor(Math.random() * DICE_FACES.length);
+          const randomName = DICE_NAMES[Math.floor(Math.random() * DICE_NAMES.length)];
+
+          diceIcon.textContent = DICE_FACES[randomFace];
+          diceName.textContent = `${randomFace + 1} → ${randomName}`;
+          diceRollBtn.disabled = false;
+        }
+      }, 75);
+    });
+  })();
+</script>
+<!-- END DICE & RANDOM NAME ADD-ON -->
+
+  
 </body>
 </html>
