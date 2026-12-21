@@ -1,1575 +1,1925 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Truth &amp; Dare: Midnight 3D Party Game</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Orbitron:wght@600;700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-url: url('https://cdn.phototourl.com/anon/2026-12-19-697590da-1661-4f4a-91ff-4608437ed6da.png');
-      --truth-1: #00d9ff;
-      --truth-2: #6c63ff;
-      --truth-glow: rgba(0, 217, 255, 0.58);
-      --dare-1: #ff1e56;
-      --dare-2: #ff6a00;
-      --dare-glow: rgba(255, 30, 86, 0.62);
-      --neon-purple: #a855f7;
-      --neon-pink: #ff2bd6;
-      --blood-crimson: #99001f;
-      --glass: rgba(12, 8, 22, 0.68);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --text: #f8f6ff;
-      --muted: #b8b0cf;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      width: 100%;
-      min-height: 100vh;
-      overflow-x: hidden;
-      font-family: 'Poppins', sans-serif;
-      color: var(--text);
-      background-color: #05030a;
-    }
-
-    /* Cinematic Horror Background */
-    .bg-layer {
-      position: fixed;
-      inset: 0;
-      background-image: var(--bg-url);
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      transform: scale(1.04);
-      z-index: -5;
-      filter: contrast(1.12) saturate(1.18) brightness(0.88);
-      animation: horrorDrift 16s ease-in-out infinite alternate;
-    }
-
-    @keyframes horrorDrift {
-      0% { transform: scale(1.03) translate(0, 0); }
-      50% { transform: scale(1.07) translate(-0.8%, 0.4%); }
-      100% { transform: scale(1.05) translate(0.7%, -0.6%); }
-    }
-
-    .bg-vignette {
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.16), rgba(4, 2, 10, 0.88) 78%),
-        linear-gradient(180deg, rgba(18, 0, 12, 0.55) 0%, rgba(5, 3, 14, 0.35) 50%, rgba(22, 0, 16, 0.72) 100%);
-      z-index: -4;
-    }
-
-    .scanlines {
-      position: fixed;
-      inset: 0;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.02) 0px,
-        rgba(255, 255, 255, 0.02) 1px,
-        transparent 1px,
-        transparent 4px
-      );
-      pointer-events: none;
-      z-index: -3;
-      opacity: 0.45;
-    }
-
-    /* Corner Neon Names */
-    .corner-names {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: -2;
-      overflow: hidden;
-    }
-
-    .corner-name {
-      position: absolute;
-      font-family: 'Orbitron', sans-serif;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      user-select: none;
-      white-space: nowrap;
-      animation: flickerGlow 4.2s infinite alternate;
-    }
-
-    .cn-1 {
-      top: 16px;
-      left: 18px;
-      font-size: clamp(0.9rem, 1.9vw, 1.5rem);
-      color: #ffe6f7;
-      text-shadow: 0 0 8px #ff2bd6, 0 0 22px #ff2bd6, 0 0 42px #99001f;
-    }
-
-    .cn-2 {
-      top: 16px;
-      right: 18px;
-      font-size: clamp(0.95rem, 2vw, 1.6rem);
-      color: #e2fbff;
-      text-shadow: 0 0 8px #00d9ff, 0 0 22px #00d9ff, 0 0 42px #6c63ff;
-      animation-delay: 0.9s;
-    }
-
-    .cn-3 {
-      bottom: 16px;
-      left: 18px;
-      font-size: clamp(0.95rem, 2vw, 1.6rem);
-      color: #ffe9e2;
-      text-shadow: 0 0 8px #ff1e56, 0 0 22px #ff6a00, 0 0 42px #99001f;
-      animation-delay: 1.6s;
-    }
-
-    .cn-4 {
-      bottom: 16px;
-      right: 245px;
-      font-size: clamp(0.95rem, 2vw, 1.6rem);
-      color: #f6e7ff;
-      text-shadow: 0 0 8px #a855f7, 0 0 22px #ff2bd6, 0 0 40px #4c1d95;
-      animation-delay: 2.3s;
-    }
-
-    .cn-5 {
-      top: 50%;
-      left: 14px;
-      transform: translateY(-50%) rotate(-90deg);
-      transform-origin: left center;
-      font-size: clamp(0.85rem, 1.7vw, 1.35rem);
-      color: #ffd6e0;
-      text-shadow: 0 0 8px #ff1e56, 0 0 22px #a855f7, 0 0 38px #ff2bd6;
-      animation-delay: 1.2s;
-    }
-
-    @keyframes flickerGlow {
-      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
-        opacity: 0.92;
-        filter: brightness(1.1);
-      }
-      20%, 24%, 55% {
-        opacity: 0.42;
-        filter: brightness(0.75);
-      }
-    }
-
-    /* Confetti Canvas */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 45;
-    }
-
-    /* Main Layout */
-    .app {
-      position: relative;
-      z-index: 2;
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 20px 18px 150px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-    }
-
-    /* Header Bar */
-    .top-bar {
-      width: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 20px;
-      border-radius: 20px;
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55), 0 0 24px rgba(168, 85, 247, 0.16);
-    }
-
-    .title-wrap h1 {
-      font-family: 'Cinzel Decorative', serif;
-      font-size: clamp(1.05rem, 2.3vw, 1.55rem);
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      background: linear-gradient(90deg, #fff, #ff2bd6, #00d9ff, #ff1e56);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      text-shadow: 0 0 24px rgba(255, 43, 214, 0.35);
-    }
-
-    .prob-tag {
-      font-size: 0.76rem;
-      color: var(--muted);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    .prob-tag strong {
-      color: #ff6a8a;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .stat-chip {
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-
-    .stat-chip span {
-      font-family: 'Orbitron', sans-serif;
-      color: #00d9ff;
-      margin-left: 4px;
-    }
-
-    .btn-ghost {
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-family: 'Poppins', sans-serif;
-      font-size: 0.84rem;
-      font-weight: 600;
-      transition: all 0.25s ease;
-    }
-
-    .btn-ghost:hover:not(:disabled) {
-      background: rgba(168, 85, 247, 0.25);
-      border-color: var(--neon-pink);
-      transform: translateY(-1px);
-    }
-
-    .btn-ghost.muted {
-      opacity: 0.65;
-      border-color: rgba(255, 50, 90, 0.45);
-    }
-
-    /* Active Player Banner */
-    .player-banner {
-      width: 100%;
-      max-width: 780px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 20px;
-      border-radius: 16px;
-      background: linear-gradient(90deg, rgba(168, 85, 247, 0.2), rgba(255, 43, 214, 0.16), rgba(0, 217, 255, 0.14));
-      border: 1px solid rgba(255, 43, 214, 0.4);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.22);
-    }
-
-    .player-banner-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-    }
-
-    .player-banner-name {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.05rem, 2.5vw, 1.55rem);
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 0 12px #ff2bd6, 0 0 24px #00d9ff;
-      letter-spacing: 0.08em;
-    }
-
-    .step-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      background: rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(0, 217, 255, 0.45);
-      color: #7eeeff;
-      white-space: nowrap;
-    }
-
-    /* Main 3D Rectangular Spinner */
-    .spinner-stage {
-      width: 100%;
-      max-width: 780px;
-      perspective: 1500px;
-      position: relative;
-      margin-top: 4px;
-    }
-
-    .spinner-aura {
-      position: absolute;
-      inset: -14px;
-      border-radius: 32px;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(255, 43, 214, 0.4), rgba(0, 217, 255, 0.35), rgba(255, 30, 86, 0.45));
-      filter: blur(28px);
-      opacity: 0.72;
-      z-index: 0;
-      transition: all 0.4s ease;
-      pointer-events: none;
-    }
-
-    .spinner-aura.mode-truth {
-      background: linear-gradient(135deg, rgba(0, 217, 255, 0.72), rgba(108, 99, 255, 0.62));
-      opacity: 0.96;
-    }
-
-    .spinner-aura.mode-dare {
-      background: linear-gradient(135deg, rgba(255, 30, 86, 0.78), rgba(255, 106, 0, 0.68));
-      opacity: 0.98;
-    }
-
-    .spinner-3d {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      min-height: 310px;
-      transform-style: preserve-3d;
-      will-change: transform;
-    }
-
-    .spinner-card {
-      position: relative;
-      width: 100%;
-      min-height: 310px;
-      border-radius: 28px;
-      padding: 32px 28px;
-      background: linear-gradient(155deg, rgba(24, 11, 44, 0.92), rgba(9, 6, 19, 0.96));
-      border: 2.5px solid transparent;
-      background-clip: padding-box;
-      box-shadow:
-        0 26px 65px rgba(0, 0, 0, 0.75),
-        0 0 0 2px rgba(168, 85, 247, 0.55),
-        0 0 32px rgba(255, 43, 214, 0.35),
-        inset 0 0 36px rgba(168, 85, 247, 0.16);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 16px;
-      overflow: hidden;
-      transition: box-shadow 0.35s ease, transform 0.35s ease;
-    }
-
-    .spinner-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, transparent 22%, rgba(255, 255, 255, 0.09) 48%, transparent 72%);
-      transform: translateX(-120%);
-      animation: cardSweep 5s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    @keyframes cardSweep {
-      0%, 72% { transform: translateX(-120%); }
-      100% { transform: translateX(120%); }
-    }
-
-    .spinner-card.mode-truth {
-      box-shadow:
-        0 26px 65px rgba(0, 0, 0, 0.75),
-        0 0 0 2.5px var(--truth-1),
-        0 0 42px var(--truth-glow),
-        inset 0 0 38px rgba(0, 217, 255, 0.22);
-    }
-
-    .spinner-card.mode-dare {
-      box-shadow:
-        0 26px 65px rgba(0, 0, 0, 0.75),
-        0 0 0 2.5px var(--dare-1),
-        0 0 46px var(--dare-glow),
-        inset 0 0 40px rgba(255, 30, 86, 0.25);
-    }
-
-    .spinner-card.win-pop {
-      animation: cardPop 0.55s cubic-bezier(0.2, 1.4, 0.35, 1);
-    }
-
-    @keyframes cardPop {
-      0% { transform: scale(0.93); }
-      55% { transform: scale(1.035); }
-      100% { transform: scale(1); }
-    }
-
-    .neon-corner {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border: 3px solid rgba(255, 43, 214, 0.65);
-      pointer-events: none;
-    }
-    .nc-tl { top: 12px; left: 12px; border-right: none; border-bottom: none; border-radius: 6px 0 0 0; }
-    .nc-tr { top: 12px; right: 12px; border-left: none; border-bottom: none; border-radius: 0 6px 0 0; }
-    .nc-bl { bottom: 12px; left: 12px; border-right: none; border-top: none; border-radius: 0 0 0 6px; }
-    .nc-br { bottom: 12px; right: 12px; border-left: none; border-top: none; border-radius: 0 0 6px 0; }
-
-    .type-badge {
-      padding: 8px 28px;
-      border-radius: 999px;
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(0.95rem, 2.2vw, 1.3rem);
-      font-weight: 900;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      background: linear-gradient(90deg, #9333ea, #ff2bd6);
-      color: #fff;
-      box-shadow: 0 0 24px rgba(255, 43, 214, 0.55);
-      transition: all 0.25s ease;
-    }
-
-    .type-badge.truth {
-      background: linear-gradient(90deg, var(--truth-1), var(--truth-2));
-      box-shadow: 0 0 26px var(--truth-glow);
-    }
-
-    .type-badge.dare {
-      background: linear-gradient(90deg, var(--dare-1), var(--dare-2));
-      box-shadow: 0 0 28px var(--dare-glow);
-    }
-
-    .question-text {
-      font-size: clamp(1.2rem, 2.9vw, 1.85rem);
-      font-weight: 700;
-      line-height: 1.45;
-      max-width: 660px;
-      color: #ffffff;
-      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
-    }
-
-    .question-meta {
-      font-size: 0.86rem;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-    }
-
-    .progress-track {
-      width: 72%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    .progress-track.active {
-      opacity: 1;
-    }
-
-    .progress-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #00d9ff, #ff2bd6, #ff1e56);
-    }
-
-    /* Action Buttons */
-    .actions-grid {
-      width: 100%;
-      max-width: 780px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .btn-spin {
-      cursor: pointer;
-      border: none;
-      padding: 17px 38px;
-      border-radius: 18px;
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1rem, 2.2vw, 1.24rem);
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      color: #fff;
-      background: linear-gradient(90deg, #ff1e56, #9333ea, #00d9ff, #ff2bd6);
-      background-size: 280% 100%;
-      animation: spinBtnShift 5s linear infinite;
-      box-shadow: 0 12px 32px rgba(255, 30, 86, 0.45), 0 0 28px rgba(168, 85, 247, 0.45);
-      transition: transform 0.2s ease, box-shadow 0.25s ease, opacity 0.25s ease;
-    }
-
-    @keyframes spinBtnShift {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 280% 50%; }
-    }
-
-    .btn-spin:hover:not(:disabled) {
-      transform: translateY(-3px) scale(1.03);
-    }
-
-    .btn-spin:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-action {
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(18, 12, 34, 0.8);
-      backdrop-filter: blur(12px);
-      color: #fff;
-      padding: 14px 22px;
-      border-radius: 16px;
-      font-family: 'Poppins', sans-serif;
-      font-size: 0.94rem;
-      font-weight: 700;
-      transition: all 0.22s ease;
-    }
-
-    .btn-action:hover:not(:disabled) {
-      transform: translateY(-2px);
-      border-color: var(--neon-pink);
-      box-shadow: 0 0 18px rgba(255, 43, 214, 0.35);
-    }
-
-    .btn-action.complete:hover:not(:disabled) {
-      border-color: #22c55e;
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
-    }
-
-    .btn-action:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
-
-    /* History Panel */
-    .history-card {
-      width: 100%;
-      max-width: 780px;
-      padding: 16px 20px;
-      border-radius: 20px;
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-    }
-
-    .history-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #e2dbff;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .history-empty {
-      text-align: center;
-      font-size: 0.88rem;
-      color: var(--muted);
-      padding: 8px 0;
-    }
-
-    .history-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.85rem;
-      line-height: 1.4;
-    }
-
-    .h-player {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.72rem;
-      color: #f9a8d4;
-      white-space: nowrap;
-      margin-top: 2px;
-    }
-
-    .h-badge {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-      margin-top: 1px;
-    }
-
-    .h-badge.truth {
-      background: rgba(0, 217, 255, 0.2);
-      color: #7eeeff;
-      border: 1px solid rgba(0, 217, 255, 0.5);
-    }
-
-    .h-badge.dare {
-      background: rgba(255, 30, 86, 0.22);
-      color: #ff9eb5;
-      border: 1px solid rgba(255, 30, 86, 0.5);
-    }
-
-    /* Corner 3D Dice Selector */
-    .dice-dock {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 35;
-      width: 224px;
-      padding: 14px;
-      border-radius: 22px;
-      background: rgba(13, 7, 26, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1.5px solid rgba(255, 43, 214, 0.55);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72), 0 0 26px rgba(168, 85, 247, 0.35);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .dice-scene {
-      width: 84px;
-      height: 84px;
-      perspective: 600px;
-      cursor: pointer;
-    }
-
-    .dice-cube {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      transform-style: preserve-3d;
-      transform: rotateX(-18deg) rotateY(24deg);
-      transition: transform 0.95s cubic-bezier(0.18, 0.89, 0.32, 1.18);
-    }
-
-    .dice-cube.rolling {
-      transition: none;
-      animation: cubeTumble 0.45s linear infinite;
-    }
-
-    @keyframes cubeTumble {
-      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-      50% { transform: rotateX(360deg) rotateY(240deg) rotateZ(120deg); }
-      100% { transform: rotateX(720deg) rotateY(540deg) rotateZ(360deg); }
-    }
-
-    .dice-face {
-      position: absolute;
-      width: 84px;
-      height: 84px;
-      border-radius: 16px;
-      background: linear-gradient(145deg, rgba(35, 16, 62, 0.96), rgba(14, 8, 28, 0.98));
-      border: 1.5px solid rgba(0, 217, 255, 0.65);
-      box-shadow: inset 0 0 16px rgba(255, 43, 214, 0.3);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-      text-align: center;
-    }
-
-    .dice-pip {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.72rem;
-      color: #00d9ff;
-      line-height: 1;
-    }
-
-    .dice-label {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.56rem;
-      font-weight: 800;
-      color: #fff;
-      margin-top: 4px;
-      line-height: 1.15;
-      letter-spacing: 0.04em;
-    }
-
-    .face-1 { transform: rotateY(0deg) translateZ(42px); }
-    .face-2 { transform: rotateY(90deg) translateZ(42px); }
-    .face-3 { transform: rotateY(180deg) translateZ(42px); }
-    .face-4 { transform: rotateY(-90deg) translateZ(42px); }
-    .face-5 { transform: rotateX(90deg) translateZ(42px); }
-    .face-6 { transform: rotateX(-90deg) translateZ(42px); }
-
-    .dice-readout {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: #ff99ec;
-      text-align: center;
-      min-height: 20px;
-      letter-spacing: 0.05em;
-    }
-
-    .dice-roll-btn {
-      width: 100%;
-      cursor: pointer;
-      border: none;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.8rem;
-      font-weight: 900;
-      color: #fff;
-      background: linear-gradient(90deg, #9333ea, #ff2bd6, #ff1e56);
-      box-shadow: 0 6px 20px rgba(255, 43, 214, 0.4);
-      transition: transform 0.2s ease;
-    }
-
-    .dice-roll-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-    }
-
-    .dice-roll-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    /* Animated Player Popup Modal */
-    .player-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(4, 2, 10, 0.78);
-      backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s ease;
-    }
-
-    .player-modal-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .player-modal {
-      width: 100%;
-      max-width: 440px;
-      padding: 32px 26px;
-      border-radius: 26px;
-      background: linear-gradient(155deg, rgba(28, 12, 52, 0.96), rgba(10, 6, 20, 0.98));
-      border: 2px solid #ff2bd6;
-      box-shadow: 0 0 48px rgba(255, 43, 214, 0.55), 0 25px 60px rgba(0, 0, 0, 0.8);
-      text-align: center;
-      transform: scale(0.76) translateY(20px);
-      transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.35, 1);
-    }
-
-    .player-modal-backdrop.open .player-modal {
-      transform: scale(1) translateY(0);
-    }
-
-    .modal-kicker {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.78rem;
-      letter-spacing: 0.2em;
-      color: #00d9ff;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .modal-player-name {
-      font-family: 'Cinzel Decorative', serif;
-      font-size: clamp(1.75rem, 5vw, 2.55rem);
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 0 18px #ff2bd6, 0 0 38px #a855f7;
-      margin-bottom: 10px;
-    }
-
-    .modal-note {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 22px;
-    }
-
-    .modal-ok-btn {
-      cursor: pointer;
-      border: none;
-      padding: 13px 30px;
-      border-radius: 14px;
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.92rem;
-      font-weight: 900;
-      color: #fff;
-      background: linear-gradient(90deg, #ff1e56, #ff2bd6, #00d9ff);
-      box-shadow: 0 0 24px rgba(255, 43, 214, 0.5);
-    }
-
-    /* Responsive Adjustments */
-    @media (max-width: 780px) {
-      .cn-4 {
-        right: 18px;
-        bottom: 156px;
-      }
-      .cn-5 {
-        display: none;
-      }
-      .app {
-        padding-bottom: 180px;
-      }
-      .dice-dock {
-        left: 50%;
-        right: auto;
-        transform: translateX(-50%);
-        bottom: 12px;
-        width: min(92vw, 340px);
-        flex-direction: row;
-        justify-content: space-between;
-        padding: 10px 14px;
-      }
-      .dice-scene {
-        width: 64px;
-        height: 64px;
-        flex-shrink: 0;
-      }
-      .dice-face {
-        width: 64px;
-        height: 64px;
-      }
-      .face-1 { transform: rotateY(0deg) translateZ(32px); }
-      .face-2 { transform: rotateY(90deg) translateZ(32px); }
-      .face-3 { transform: rotateY(180deg) translateZ(32px); }
-      .face-4 { transform: rotateY(-90deg) translateZ(32px); }
-      .face-5 { transform: rotateX(90deg) translateZ(32px); }
-      .face-6 { transform: rotateX(-90deg) translateZ(32px); }
-      .dice-meta-col {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TRUTH & DARE — Ultimate Party Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-url: url('https://cdn.phototourl.com/anon/2026-12-21-16f9b7ca-ccee-4679-ae5a-5495a1b7a430.webp');
+    --neon-pink: #ff2a85;
+    --neon-purple: #b026ff;
+    --neon-blue: #00e5ff;
+    --neon-red: #ff2e4c;
+    --neon-gold: #ffd700;
+    --neon-green: #00ff9d;
+    --glass-bg: rgba(10, 8, 22, 0.72);
+    --glass-card: rgba(16, 12, 34, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --text-main: #f8f9ff;
+    --text-muted: #b8b8d8;
+    --font-display: 'Orbitron', sans-serif;
+    --font-body: 'Poppins', sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    font-family: var(--font-body);
+    color: var(--text-main);
+    overflow-x: hidden;
+    background-color: #090612;
+  }
+
+  /* SINGLE GLOBAL BACKGROUND EVERYWHERE */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: var(--bg-url);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: -3;
+  }
+
+  /* Subtle dark atmospheric tint so background image stays clearly visible */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 20% 20%, rgba(176, 38, 255, 0.22), transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 42, 133, 0.20), transparent 50%),
+                rgba(6, 4, 14, 0.45);
+    z-index: -2;
+    pointer-events: none;
+  }
+
+  /* Particle canvas */
+  #particles-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Utility */
+  .hidden { display: none !important; }
+  .screen {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeInScreen 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes fadeInScreen {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Glass panel base */
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* Neon glowing buttons */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 26px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: linear-gradient(135deg, rgba(176,38,255,0.9), rgba(255,42,133,0.9));
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    box-shadow: 0 0 20px rgba(255, 42, 133, 0.42), 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(255, 42, 133, 0.72), 0 12px 28px rgba(0,0,0,0.5);
+  }
+  .btn:active { transform: translateY(1px) scale(0.98); }
+  .btn-blue {
+    background: linear-gradient(135deg, #0099ff, #00e5ff);
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.4), 0 8px 20px rgba(0,0,0,0.4);
+    color: #04101c;
+  }
+  .btn-blue:hover { box-shadow: 0 0 30px rgba(0, 229, 255, 0.75); }
+  .btn-red {
+    background: linear-gradient(135deg, #ff1744, #ff5252);
+    box-shadow: 0 0 20px rgba(255, 46, 76, 0.42);
+  }
+  .btn-green {
+    background: linear-gradient(135deg, #00c853, #00ff9d);
+    color: #04180d;
+    box-shadow: 0 0 20px rgba(0, 255, 157, 0.4);
+  }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: none;
+    color: #fff;
+  }
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 0 18px rgba(176, 38, 255, 0.4);
+  }
+  .btn-sm {
+    padding: 8px 14px;
+    font-size: 0.74rem;
+    border-radius: 10px;
+  }
+
+  /* =========================
+     1. WELCOME SCREEN
+  ========================== */
+  .welcome-box {
+    max-width: 720px;
+    width: 100%;
+    text-align: center;
+    padding: 46px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .welcome-box::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 24px;
+    padding: 2px;
+    background: linear-gradient(120deg, var(--neon-pink), var(--neon-purple), var(--neon-blue), var(--neon-red), var(--neon-pink));
+    background-size: 300% 300%;
+    animation: borderGlow 5s linear infinite;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  @keyframes borderGlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.3rem, 7vw, 4.2rem);
+    font-weight: 900;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, #fff, var(--neon-pink), var(--neon-blue), #fff);
+    background-size: 250% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shineText 4s linear infinite, titleFloat 3.5s ease-in-out infinite;
+    text-shadow: 0 0 35px rgba(255, 42, 133, 0.5);
+    margin-bottom: 18px;
+  }
+  @keyframes shineText {
+    to { background-position: 250% center; }
+  }
+  @keyframes titleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .welcome-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 22px 0 36px;
+    min-height: 150px;
+    justify-content: center;
+  }
+  .welcome-line {
+    font-size: clamp(1rem, 3vw, 1.28rem);
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(18px);
+    animation: lineReveal 1.2s ease forwards, linePulse 4s ease-in-out infinite;
+  }
+  .welcome-line:nth-child(1) { animation-delay: 0.2s, 1.4s; color: #e6f7ff; text-shadow: 0 0 12px rgba(0,229,255,0.6); }
+  .welcome-line:nth-child(2) { animation-delay: 0.9s, 2.1s; color: #ffd8f0; text-shadow: 0 0 12px rgba(255,42,133,0.6); }
+  .welcome-line:nth-child(3) { animation-delay: 1.6s, 2.8s; color: #ffe3d8; text-shadow: 0 0 12px rgba(255,46,76,0.6); }
+  .welcome-line:nth-child(4) {
+    animation-delay: 2.3s, 3.5s;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.1rem, 3.4vw, 1.45rem);
+    color: var(--neon-gold);
+    text-shadow: 0 0 18px rgba(255, 215, 0, 0.75);
+    letter-spacing: 1px;
+  }
+  @keyframes lineReveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes linePulse {
+    0%, 100% { filter: brightness(1); transform: translateY(0); }
+    50% { filter: brightness(1.3); transform: translateY(-3px); }
+  }
+
+  /* =========================
+     2. PASSWORD & ADMIN LOGIN
+  ========================== */
+  .auth-card {
+    max-width: 440px;
+    width: 100%;
+    padding: 36px 28px;
+    text-align: center;
+    position: relative;
+  }
+  .auth-card h2 {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .auth-card p.sub {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    margin-bottom: 24px;
+  }
+  .input-group {
+    position: relative;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+  .input-group input {
+    width: 100%;
+    padding: 14px 48px 14px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(5, 4, 14, 0.72);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .input-group input:focus {
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+  }
+  .toggle-pw {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.15rem;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .auth-msg {
+    min-height: 22px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .shake {
+    animation: shakeAnim 0.45s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes shakeAnim {
+    10%, 90% { transform: translateX(-4px); }
+    20%, 80% { transform: translateX(6px); }
+    30%, 50%, 70% { transform: translateX(-8px); }
+    40%, 60% { transform: translateX(8px); }
+  }
+  .unlock-pop {
+    animation: unlockPop 0.6s ease forwards;
+  }
+  @keyframes unlockPop {
+    0% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.04); box-shadow: 0 0 50px rgba(0,255,157,0.8); filter: brightness(1.25); }
+    100% { transform: scale(0.95); opacity: 0; }
+  }
+
+  /* =========================
+     3. DASHBOARD & NAVBAR
+  ========================== */
+  #dashboard-screen {
+    justify-content: flex-start;
+    padding: 0 0 40px 0;
+  }
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    background: rgba(10, 7, 24, 0.82);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .nav-brand {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.15rem;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text-muted);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .nav-btn.active, .nav-btn:hover {
+    color: #fff;
+    border-color: var(--neon-pink);
+    background: rgba(255, 42, 133, 0.22);
+    box-shadow: 0 0 14px rgba(255, 42, 133, 0.4);
+  }
+  .sound-pill {
+    background: rgba(0, 229, 255, 0.14);
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    color: var(--neon-blue);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1080px;
+    padding: 22px 16px 0;
+    margin: 0 auto;
+  }
+  .tab-section {
+    display: none;
+    animation: fadeInScreen 0.35s ease;
+  }
+  .tab-section.active {
+    display: block;
+  }
+
+  .section-card {
+    padding: 24px;
+    margin-bottom: 22px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    letter-spacing: 1.5px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .badge {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .badge-truth { background: rgba(0, 229, 255, 0.2); border: 1px solid var(--neon-blue); color: var(--neon-blue); }
+  .badge-dare { background: rgba(255, 42, 133, 0.22); border: 1px solid var(--neon-pink); color: #ff80b5; }
+  .badge-gold { background: rgba(255, 215, 0, 0.18); border: 1px solid var(--neon-gold); color: var(--neon-gold); }
+  .badge-green { background: rgba(0, 255, 157, 0.18); border: 1px solid var(--neon-green); color: var(--neon-green); }
+  .badge-red { background: rgba(255, 46, 76, 0.2); border: 1px solid var(--neon-red); color: #ff7a8c; }
+
+  /* =========================
+     4. 3D RECTANGULAR SPINNER
+  ========================== */
+  .spinner-stage {
+    perspective: 1200px;
+    width: 100%;
+    max-width: 780px;
+    margin: 12px auto 22px;
+  }
+  .spinner-box {
+    position: relative;
+    width: 100%;
+    min-height: 230px;
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(16, 10, 38, 0.92), rgba(32, 12, 48, 0.88));
+    border: 2px solid var(--neon-purple);
+    box-shadow:
+      0 0 30px rgba(176, 38, 255, 0.5),
+      0 0 60px rgba(255, 42, 133, 0.2),
+      inset 0 0 40px rgba(0, 229, 255, 0.12);
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease-out, border-color 0.3s, box-shadow 0.3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .spinner-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.03) 0px,
+      rgba(255,255,255,0.03) 2px,
+      transparent 2px,
+      transparent 6px
+    );
+    pointer-events: none;
+  }
+  .spinner-box.type-truth {
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 38px rgba(0, 229, 255, 0.65), inset 0 0 36px rgba(0, 229, 255, 0.18);
+  }
+  .spinner-box.type-dare {
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 38px rgba(255, 42, 133, 0.72), inset 0 0 36px rgba(255, 42, 133, 0.2);
+  }
+  .spinner-player-tag {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+    color: var(--neon-gold);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .spinner-type-label {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 3.2vw, 1.6rem);
+    font-weight: 900;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .spinner-question-text {
+    font-size: clamp(1.08rem, 3vw, 1.42rem);
+    font-weight: 600;
+    line-height: 1.48;
+    color: #fff;
+    max-width: 640px;
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .game-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  /* Dare Timer Panel */
+  .timer-panel {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 18px;
+    background: rgba(12, 8, 28, 0.84);
+    border: 1px solid rgba(255, 42, 133, 0.45);
+    text-align: center;
+  }
+  .timer-display {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 7vw, 3.4rem);
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--neon-gold);
+    text-shadow: 0 0 24px rgba(255, 215, 0, 0.65);
+    margin: 8px 0 16px;
+  }
+  .timer-display.urgent {
+    color: var(--neon-red);
+    text-shadow: 0 0 28px rgba(255, 46, 76, 0.9);
+    animation: pulseUrgent 0.6s infinite alternate;
+  }
+  @keyframes pulseUrgent {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  /* Action row after question */
+  .result-actions {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  /* =========================
+     5. 3D DICE
+  ========================== */
+  .dice-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    align-items: center;
+  }
+  .dice-stage {
+    perspective: 900px;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dice-cube {
+    width: 112px;
+    height: 112px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1.6s cubic-bezier(0.2, 0.85, 0.25, 1);
+    cursor: pointer;
+  }
+  .dice-face {
+    position: absolute;
+    width: 112px;
+    height: 112px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(28, 16, 56, 0.95), rgba(14, 9, 32, 0.95));
+    border: 2px solid var(--neon-blue);
+    box-shadow: inset 0 0 22px rgba(0, 229, 255, 0.28), 0 0 18px rgba(176, 38, 255, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #fff;
+    backface-visibility: hidden;
+  }
+  .dice-face.front  { transform: translateZ(56px); }
+  .dice-face.back   { transform: rotateY(180deg) translateZ(56px); }
+  .dice-face.right  { transform: rotateY(90deg) translateZ(56px); }
+  .dice-face.left   { transform: rotateY(-90deg) translateZ(56px); }
+  .dice-face.top    { transform: rotateX(90deg) translateZ(56px); }
+  .dice-face.bottom { transform: rotateX(-90deg) translateZ(56px); }
+
+  .selected-player-banner {
+    padding: 18px;
+    border-radius: 16px;
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    text-align: center;
+  }
+  .selected-player-banner .label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .selected-player-banner .name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--neon-gold);
+    margin-top: 4px;
+    text-shadow: 0 0 16px rgba(255,215,0,0.6);
+  }
+
+  /* =========================
+     6. ADMIN / SETTINGS / FORMS
+  ========================== */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .form-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-main);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--neon-pink);
+    cursor: pointer;
+    height: 8px;
+  }
+  .text-input, .select-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(8, 6, 20, 0.78);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    outline: none;
+  }
+  .text-input:focus, .select-input:focus {
+    border-color: var(--neon-blue);
+  }
+  .player-row {
+    display: grid;
+    grid-template-columns: 1fr 90px auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 10px;
+  }
+  .security-note {
+    background: rgba(255, 215, 0, 0.08);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    color: #ffe99e;
+    line-height: 1.45;
+    margin-bottom: 18px;
+  }
+
+  /* =========================
+     7. HISTORY LIST
+  ========================== */
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .history-item {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .history-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .history-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* =========================
+     8. MODALS / OVERLAYS
+  ========================== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background-image: var(--bg-url);
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 4, 16, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .modal-card {
+    position: relative;
+    z-index: 1;
+    max-width: 460px;
+    width: 100%;
+    padding: 32px 24px;
+    text-align: center;
+    animation: popModal 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes popModal {
+    from { opacity: 0; transform: scale(0.84); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-big-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 6vw, 2.5rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  /* Confetti Canvas */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    pointer-events: none;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 400;
+    background: rgba(14, 10, 34, 0.92);
+    border: 1px solid var(--neon-blue);
+    box-shadow: 0 0 22px rgba(0,229,255,0.45);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    animation: fadeInScreen 0.25s ease;
+  }
+
+  @media (max-width: 600px) {
+    .welcome-box { padding: 34px 18px; }
+    .section-card { padding: 18px 14px; }
+    .player-row { grid-template-columns: 1fr 76px auto; }
+  }
+</style>
 </head>
 <body>
-  <div class="bg-layer"></div>
-  <div class="bg-vignette"></div>
-  <div class="scanlines"></div>
 
-  <div class="corner-names" aria-hidden="true">
-    <div class="corner-name cn-1">PUNNU CHAMAR</div>
-    <div class="corner-name cn-2">GANSHU</div>
-    <div class="corner-name cn-3">GAGAN</div>
-    <div class="corner-name cn-4">NUPUR</div>
-    <div class="corner-name cn-5">ISHANI</div>
+<canvas id="particles-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- 1. WELCOME SCREEN -->
+<section id="welcome-screen" class="screen">
+  <div class="glass welcome-box">
+    <h1 class="hero-title">TRUTH &amp; DARE</h1>
+    <div class="welcome-lines">
+      <div class="welcome-line">Welcome To The Ultimate Game</div>
+      <div class="welcome-line">Yahan Truth ka jawab honestly dena padega!</div>
+      <div class="welcome-line">Aur agar DARE aaya... toh karna hi padega!</div>
+      <div class="welcome-line">Specially PUNNU CHAMAR 😂🔥</div>
+    </div>
+    <button class="btn" id="welcome-enter-btn" style="padding:16px 38px; font-size:1.05rem;">
+      🚀 ENTER GAME
+    </button>
   </div>
+</section>
 
-  <canvas id="confetti-canvas"></canvas>
+<!-- 2. PASSWORD PROTECTION SCREEN -->
+<section id="password-screen" class="screen hidden">
+  <div class="glass auth-card" id="pw-card">
+    <h2>🔒 GAME LOCKED</h2>
+    <p class="sub">Enter the game password to unlock the party</p>
+    <div class="input-group">
+      <input type="password" id="game-pw-input" placeholder="Enter game password..." autocomplete="off">
+      <button type="button" class="toggle-pw" id="toggle-game-pw" aria-label="Show or hide password">👁️</button>
+    </div>
+    <div class="auth-msg" id="game-pw-msg"></div>
+    <button class="btn" id="game-pw-submit" style="width:100%; margin-bottom:14px;">
+      🔓 ENTER GAME
+    </button>
+    <button class="btn btn-ghost btn-sm" id="open-admin-login-btn">
+      ⚙️ ADMIN LOGIN
+    </button>
+  </div>
+</section>
 
-  <main class="app">
-    <header class="top-bar">
-      <div class="title-wrap">
-        <h1>MIDNIGHT TRUTH &amp; DARE 3D</h1>
-        <div class="prob-tag">Probability: <strong>DARE 65%</strong> • TRUTH 35%</div>
-      </div>
-      <div class="controls-row">
-        <div class="stat-chip">Total Spins:<span id="total-spins">0</span></div>
-        <button id="sound-toggle" class="btn-ghost" type="button">🔊 Sound: ON</button>
-        <button id="reset-game-btn" class="btn-ghost" type="button">↺ Reset Game</button>
-      </div>
-    </header>
+<!-- 3. ADMIN LOGIN SCREEN -->
+<section id="admin-login-screen" class="screen hidden">
+  <div class="glass auth-card" id="admin-login-card">
+    <h2>🛡️ ADMIN LOGIN</h2>
+    <p class="sub">Access full game control panel</p>
+    <div class="input-group">
+      <input type="password" id="admin-pw-input" placeholder="Enter admin password..." autocomplete="off">
+      <button type="button" class="toggle-pw" id="toggle-admin-pw" aria-label="Show or hide password">👁️</button>
+    </div>
+    <div class="auth-msg" id="admin-pw-msg"></div>
+    <button class="btn btn-blue" id="admin-pw-submit" style="width:100%; margin-bottom:12px;">
+      ⚡ UNLOCK ADMIN
+    </button>
+    <button class="btn btn-ghost btn-sm" id="back-to-pw-btn">
+      ← BACK
+    </button>
+  </div>
+</section>
 
-    <section class="player-banner">
-      <div>
-        <div class="player-banner-label">Selected Player</div>
-        <div id="active-player-name" class="player-banner-name">ROLL DICE TO SELECT</div>
-      </div>
-      <div id="step-indicator" class="step-pill">STEP 1: ROLL DICE</div>
-    </section>
+<!-- 4. MAIN GAME DASHBOARD -->
+<section id="dashboard-screen" class="screen hidden">
+  <nav class="navbar">
+    <div class="nav-brand">TRUTH &amp; DARE</div>
+    <div class="nav-links">
+      <button class="nav-btn active" data-tab="game-tab">GAME</button>
+      <button class="nav-btn" data-tab="dice-tab">DICE</button>
+      <button class="nav-btn" data-tab="history-tab">HISTORY</button>
+      <button class="nav-btn" data-tab="settings-tab">SETTINGS</button>
+      <button class="nav-btn" data-tab="admin-tab" id="nav-admin-btn">ADMIN</button>
+      <button class="sound-pill" id="sound-toggle-btn">🔊 SOUND ON</button>
+    </div>
+  </nav>
 
-    <section class="spinner-stage">
-      <div id="spinner-aura" class="spinner-aura"></div>
-      <div id="spinner-3d" class="spinner-3d">
-        <div id="spinner-card" class="spinner-card">
-          <span class="neon-corner nc-tl"></span>
-          <span class="neon-corner nc-tr"></span>
-          <span class="neon-corner nc-bl"></span>
-          <span class="neon-corner nc-br"></span>
+  <div class="container">
 
-          <div id="type-badge" class="type-badge">AWAITING SPIN</div>
-          <div id="question-text" class="question-text">Roll the 3D corner dice to choose a player, then hit SPIN THE WHEEL.</div>
-          <div id="question-meta" class="question-meta">20 Truths • 7 Dares • No Consecutive Repeats</div>
+    <!-- TAB: GAME -->
+    <div id="game-tab" class="tab-section active">
+      <div class="glass section-card">
+        <div class="section-title">
+          <span>🔥 3D RECTANGULAR SPINNER</span>
+          <span class="badge badge-gold" id="active-prob-badge">DARE 50% | TRUTH 50%</span>
+        </div>
 
-          <div id="progress-track" class="progress-track">
-            <div id="progress-fill" class="progress-fill"></div>
+        <div class="spinner-stage">
+          <div class="spinner-box" id="spinner-box">
+            <div class="spinner-player-tag" id="spinner-player-tag">PLAYER: READY</div>
+            <div class="spinner-type-label" id="spinner-type-label">TRUTH &amp; DARE</div>
+            <div class="spinner-question-text" id="spinner-question-text">
+              Click "ROLL DICE" to pick a player, or hit "SPIN NOW" directly!
+            </div>
+          </div>
+        </div>
+
+        <div class="game-controls-row">
+          <button class="btn" id="spin-now-btn" style="padding:16px 34px; font-size:1.05rem;">
+            🔥 SPIN NOW 🔥
+          </button>
+          <button class="btn btn-blue" id="quick-roll-dice-btn">
+            🎲 ROLL DICE &amp; AUTO-SPIN
+          </button>
+        </div>
+
+        <!-- Result Actions -->
+        <div class="result-actions hidden" id="result-actions">
+          <button class="btn btn-green btn-sm" id="mark-completed-btn">✅ COMPLETED</button>
+          <button class="btn btn-red btn-sm" id="mark-skipped-btn">⏭️ SKIP</button>
+        </div>
+
+        <!-- Dare Timer -->
+        <div class="timer-panel hidden" id="dare-timer-panel">
+          <div class="form-label" style="justify-content:center; color:#ff80b5; font-family:var(--font-display);">
+            ⏱️ DARE TIMER
+          </div>
+          <div class="timer-display" id="timer-display">01:00</div>
+          <div class="game-controls-row">
+            <button class="btn btn-green btn-sm" id="timer-start-btn">▶ START TIMER</button>
+            <button class="btn btn-ghost btn-sm" id="timer-pause-btn">⏸ PAUSE</button>
+            <button class="btn btn-blue btn-sm" id="timer-resume-btn">▶ RESUME</button>
+            <button class="btn btn-red btn-sm" id="timer-reset-btn">↺ RESET</button>
           </div>
         </div>
       </div>
-    </section>
 
-    <section class="actions-grid">
-      <button id="spin-wheel-btn" class="btn-spin" type="button">⚡ SPIN THE WHEEL ⚡</button>
-      <button id="complete-btn" class="btn-action complete" type="button" disabled>✓ COMPLETE</button>
-      <button id="next-player-btn" class="btn-action" type="button" disabled>🎲 NEXT PLAYER</button>
-      <button id="spin-again-btn" class="btn-action" type="button" disabled>🔄 SPIN AGAIN</button>
-    </section>
-
-    <section class="history-card">
-      <div class="history-head">
-        <span>Last 5 Results</span>
-        <span id="history-counter">0 / 5</span>
-      </div>
-      <div id="history-list" class="history-list">
-        <div class="history-empty">No spins recorded yet.</div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Corner 3D Dice Player Selector -->
-  <aside class="dice-dock" aria-label="3D Dice Player Selector">
-    <div id="dice-scene" class="dice-scene" title="Click to roll 3D dice">
-      <div id="dice-cube" class="dice-cube">
-        <div class="dice-face face-1"><span class="dice-pip">1</span><span class="dice-label">RANDOM</span></div>
-        <div class="dice-face face-2"><span class="dice-pip">2</span><span class="dice-label">NUPUR</span></div>
-        <div class="dice-face face-3"><span class="dice-pip">3</span><span class="dice-label">PUNNU CHAMAR</span></div>
-        <div class="dice-face face-4"><span class="dice-pip">4</span><span class="dice-label">GANSHU</span></div>
-        <div class="dice-face face-5"><span class="dice-pip">5</span><span class="dice-label">GAGAN</span></div>
-        <div class="dice-face face-6"><span class="dice-pip">6</span><span class="dice-label">ISHANI</span></div>
+      <!-- Mini Quick Stats -->
+      <div class="grid-2">
+        <div class="glass section-card" style="margin-bottom:0;">
+          <div class="section-title" style="font-size:1rem;"><span>🎯 CURRENT PLAYER</span></div>
+          <div class="selected-player-banner">
+            <div class="label">Selected Turn</div>
+            <div class="name" id="dashboard-current-player">—</div>
+          </div>
+        </div>
+        <div class="glass section-card" style="margin-bottom:0;">
+          <div class="section-title" style="font-size:1rem;"><span>👥 ACTIVE PLAYERS</span></div>
+          <div id="active-players-pills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
       </div>
     </div>
-    <div class="dice-meta-col">
-      <div id="dice-readout" class="dice-readout">3D DICE READY</div>
-      <button id="roll-dice-btn" class="dice-roll-btn" type="button">🎲 ROLL DICE</button>
-    </div>
-  </aside>
 
-  <!-- Animated Selected Player Popup -->
-  <div id="player-modal-backdrop" class="player-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-player-name">
-    <div class="player-modal">
-      <div class="modal-kicker">Player Selected</div>
-      <div id="modal-player-name" class="modal-player-name">PLAYER</div>
-      <div id="modal-note" class="modal-note">Get ready to spin the 3D Truth &amp; Dare wheel!</div>
-      <button id="modal-continue-btn" class="modal-ok-btn" type="button">SPIN NOW</button>
+    <!-- TAB: DICE -->
+    <div id="dice-tab" class="tab-section">
+      <div class="glass section-card">
+        <div class="section-title">
+          <span>🎲 REALISTIC 3D DICE PLAYER SELECTOR</span>
+          <span class="badge badge-gold">AUTO-SPINS IN 1s</span>
+        </div>
+        <div class="dice-layout">
+          <div class="dice-stage">
+            <div class="dice-cube" id="dice-cube" title="Click to roll">
+              <div class="dice-face front" id="df-0">PUNNU</div>
+              <div class="dice-face back" id="df-1">GANSHU</div>
+              <div class="dice-face right" id="df-2">NUPUR</div>
+              <div class="dice-face left" id="df-3">GAGAN</div>
+              <div class="dice-face top" id="df-4">TRUTH</div>
+              <div class="dice-face bottom" id="df-5">DARE</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="selected-player-banner">
+              <div class="label">Last Selected Player</div>
+              <div class="name" id="dice-selected-name">Not rolled yet</div>
+            </div>
+            <button class="btn btn-blue" id="roll-dice-btn">🎲 ROLL DICE</button>
+            <button class="btn btn-ghost" id="manual-spin-from-dice-btn">🔥 MANUAL SPIN</button>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- TAB: HISTORY -->
+    <div id="history-tab" class="tab-section">
+      <div class="glass section-card">
+        <div class="section-title">
+          <span>📜 SPIN HISTORY (Last 20)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-red btn-sm" id="clear-history-btn">🗑️ CLEAR HISTORY</button>
+            <button class="btn btn-ghost btn-sm" id="history-reset-game-btn">↺ RESET GAME</button>
+          </div>
+        </div>
+        <div class="history-list" id="history-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB: SETTINGS -->
+    <div id="settings-tab" class="tab-section">
+      <div class="glass section-card">
+        <div class="section-title"><span>⚙️ QUICK SETTINGS</span></div>
+        <div class="grid-2">
+          <div>
+            <div class="form-label"><span>Dare Timer Duration</span></div>
+            <select class="select-input" id="settings-timer-select">
+              <option value="15">15 Seconds</option>
+              <option value="30">30 Seconds</option>
+              <option value="60">60 Seconds (1 Min)</option>
+              <option value="120">2 Minutes</option>
+              <option value="300">5 Minutes</option>
+              <option value="custom">Custom Seconds</option>
+            </select>
+            <div id="settings-custom-timer-wrap" class="hidden" style="margin-top:10px;">
+              <input type="number" min="5" max="1800" class="text-input" id="settings-custom-timer-input" placeholder="Enter seconds (e.g. 90)">
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; justify-content:flex-end;">
+            <button class="btn btn-blue btn-sm" id="settings-sound-btn">🔊 Toggle Sound</button>
+            <button class="btn btn-ghost btn-sm" id="lock-game-btn">🔒 Lock Game Screen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: ADMIN -->
+    <div id="admin-tab" class="tab-section">
+      <div class="glass section-card" id="admin-locked-notice">
+        <div class="section-title"><span>🛡️ ADMIN CONTROL PANEL</span></div>
+        <p style="color:var(--text-muted); margin-bottom:14px;">Enter the admin password to unlock probability controls, player management, and password settings.</p>
+        <button class="btn btn-blue" id="inline-admin-unlock-btn">🔐 OPEN ADMIN LOGIN</button>
+      </div>
+
+      <div id="admin-panel-content" class="hidden">
+        <div class="security-note">
+          <strong>Important Security Note:</strong> Because this is a single-file HTML project without a backend server, passwords stored in browser <code>localStorage</code> are only for casual game access and are <strong>not secure</strong> against someone inspecting the page source code.
+        </div>
+
+        <!-- Probabilities -->
+        <div class="glass section-card">
+          <div class="section-title">
+            <span>📊 TRUTH &amp; DARE PROBABILITY</span>
+            <button class="btn btn-ghost btn-sm" id="reset-prob-btn">↺ RESET TO NORMAL (50/50)</button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div class="form-label"><span>DARE CHANCE</span><span id="dare-chance-val">50%</span></div>
+              <input type="range" min="0" max="100" value="50" id="dare-chance-slider">
+            </div>
+            <div>
+              <div class="form-label"><span>TRUTH CHANCE</span><span id="truth-chance-val">50%</span></div>
+              <input type="range" min="0" max="100" value="50" id="truth-chance-slider">
+            </div>
+          </div>
+        </div>
+
+        <!-- Player Management -->
+        <div class="glass section-card">
+          <div class="section-title">
+            <span>👥 PLAYER MANAGEMENT &amp; ODDS</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-blue btn-sm" id="normalize-players-btn">⚖️ NORMALIZE 100%</button>
+              <button class="btn btn-ghost btn-sm" id="reset-players-btn">↺ RESET PLAYERS</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-bottom:14px;">
+            <input type="text" class="text-input" id="new-player-name" placeholder="Add new player name...">
+            <button class="btn btn-green btn-sm" id="add-player-btn">+ ADD</button>
+          </div>
+          <div id="admin-players-list"></div>
+          <div id="removed-players-wrap" class="hidden" style="margin-top:14px;">
+            <div class="form-label"><span>Removed Players (click to restore)</span></div>
+            <div id="removed-players-list" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+          </div>
+        </div>
+
+        <!-- Passwords -->
+        <div class="glass section-card">
+          <div class="section-title"><span>🔑 PASSWORD SETTINGS</span></div>
+          <div class="grid-2">
+            <div>
+              <div class="form-label"><span>New Game Entry Password</span></div>
+              <input type="password" class="text-input" id="new-game-pw" placeholder="Leave blank to keep current">
+            </div>
+            <div>
+              <div class="form-label"><span>New Admin Login Password</span></div>
+              <input type="password" class="text-input" id="new-admin-pw" placeholder="Leave blank to keep current">
+            </div>
+          </div>
+          <div class="game-controls-row" style="justify-content:flex-start; margin-top:16px;">
+            <button class="btn btn-green btn-sm" id="save-passwords-btn">💾 SAVE PASSWORDS</button>
+            <button class="btn btn-red btn-sm" id="admin-reset-all-btn">⚠️ RESET ALL SETTINGS</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
+</section>
 
-  <script>
-    // Updated Dares (7)
-    const DARES = [
-      "Apni kisi female friend ko phone karo aur funny but serious style mein propose karo. Reveal that it is a game afterwards.",
-      "Apne kisi male friend ko phone karo aur funny romantic style mein propose karo. Reveal the prank afterwards.",
-      "Kisi trusted friend ko call karo aur bolo ki tum bahut pareshan ho, phir ek funny imaginary problem sunao. Don't create real panic or call strangers.",
-      "Kisi friend se 4 minutes tak funny topics par baat karo without laughing.",
-      "Kitchen mein paani ka glass giraane ki acting karo. Use a safe empty plastic glass and don't actually create a slippery floor or break anything.",
-      "Apne sir ke upar aadha glass paani daalne ki acting karo using an empty glass. Don't actually pour water over your head.",
-      "Family ke beech jaakar baitho aur bolo: \"Mummy, khana bana do, bahut bhookh lag rahi hai!\" 😂"
-    ];
+<!-- POPUP MODAL (Player Selected / Time Up / Winner) -->
+<div id="result-modal" class="modal-overlay hidden">
+  <div class="glass modal-card">
+    <div class="modal-big-title" id="modal-title">PLAYER SELECTED</div>
+    <p id="modal-subtitle" style="font-size:1.15rem; color:var(--neon-gold); font-weight:700; margin-bottom:20px;"></p>
+    <button class="btn" id="modal-close-btn">OK</button>
+  </div>
+</div>
 
-    // Exact Previous 20 Truths
-    const TRUTHS = [
-      "Tumhare crush ka naam kya hai? ❤️",
-      "Tumhare ex ka naam kya hai?",
-      "Kya tumne kabhi apne crush ke saath date ki hai?",
-      "Kya tumne kabhi bachpan mein underwear mein susu kiya hai?",
-      "Kya tumne kabhi school mein galti se kapdon mein susu kiya hai?",
-      "Kya school mein kabhi kisi se ladai hui hai aur tum pit gaye ho?",
-      "Kya tumne kabhi Papa ke paise chupke se liye hain?",
-      "Kya tumne kabhi kisi ke saath dhokebaazi ki hai?",
-      "Kya kabhi gobar mein pair pada hai?",
-      "Kya tumne kabhi girlfriend banayi hai?",
-      "Kya tumne kabhi boyfriend banaya hai?",
-      "Kya tumne kabhi apne crush ko secretly stalk kiya hai?",
-      "Kya tumne kabhi Mummy-Papa se koi badi baat chhupayi hai?",
-      "Kya tumne kabhi kisi friend ke baare mein peeche se gossip ki hai?",
-      "Kya tumne kabhi kisi ko impress karne ke liye jhooth bola hai?",
-      "Kya tumne kabhi kisi ka message padhkar jaanbujhkar reply nahi kiya?",
-      "Kya tumhe kabhi apne hi best friend ke crush par crush hua hai?",
-      "Kya tumne kabhi kisi ko galti se galat naam se bula diya hai?",
-      "Kya tumne kabhi kisi ki photo bina bataye kheechi hai?",
-      "Kya tumne kabhi kisi se sorry bola hai, jabki galti tumhari nahi thi? 😂"
-    ];
+<script>
+(() => {
+  /* =====================================
+     DEFAULT DATABASES & CONFIG
+  ====================================== */
+  const DEFAULT_DARES = [
+    "Apni kisi female friend ko phone karo aur funny but serious style mein propose karo. End mein bata do ki ye Truth & Dare challenge tha.",
+    "Apne kisi male friend ko phone karo aur funny romantic style mein propose karo. End mein prank reveal karo.",
+    "Kisi consenting game participant ko call karo aur dramatic voice mein bolo ki tum bahut pareshan ho, phir ek funny imaginary problem sunao.",
+    "Kisi friend se 4 minutes tak funny topics par baat karo without laughing.",
+    "Kitchen mein paani ka glass giraane ki acting karo. Use a safe empty plastic glass. Actually floor par paani mat giraana.",
+    "Apne sir ke upar aadha glass paani daalne ki acting karo using an empty glass.",
+    'Family ke beech jaakar baitho aur bolo: "Mummy, khana bana do, bahut bhookh lag rahi hai!" 😂'
+  ];
 
-    const DICE_FACES_DATA = [
-      { face: 1, label: "RANDOM", isRandom: true },
-      { face: 2, label: "NUPUR", isRandom: false },
-      { face: 3, label: "PUNNU CHAMAR", isRandom: false },
-      { face: 4, label: "GANSHU", isRandom: false },
-      { face: 5, label: "GAGAN", isRandom: false },
-      { face: 6, label: "ISHANI", isRandom: false }
-    ];
+  const DEFAULT_TRUTHS = [
+    "Tumhare crush ka naam kya hai? ❤️",
+    "Tumhare ex ka naam kya hai?",
+    "Kya tumne kabhi apne crush ke saath date ki hai?",
+    "Kya tumne kabhi bachpan mein underwear mein susu kiya hai?",
+    "Kya tumne kabhi school mein galti se kapdon mein susu kiya hai?",
+    "Kya school mein kabhi kisi se ladai hui hai aur tum pit gaye ho?",
+    "Kya tumne kabhi Papa ke paise chupke se liye hain?",
+    "Kya tumne kabhi kisi ke saath dhokebaazi ki hai?",
+    "Kya kabhi gobar mein pair pada hai?",
+    "Kya tumne kabhi girlfriend banayi hai?",
+    "Kya tumne kabhi boyfriend banaya hai?",
+    "Kya tumne kabhi apne crush ko secretly stalk kiya hai?",
+    "Kya tumne kabhi Mummy-Papa se koi badi baat chhupayi hai?",
+    "Kya tumne kabhi kisi friend ke baare mein peeche se gossip ki hai?",
+    "Kya tumne kabhi kisi ko impress karne ke liye jhooth bola hai?",
+    "Kya tumne kabhi kisi ka message padhkar jaanbujhkar reply nahi kiya?",
+    "Kya tumhe kabhi apne hi best friend ke crush par crush hua hai?",
+    "Kya tumne kabhi kisi ko galti se galat naam se bula diya hai?",
+    "Kya tumne kabhi kisi ki photo bina bataye kheechi hai?",
+    "Kya tumne kabhi kisi se sorry bola hai, jabki galti tumhari nahi thi? 😂"
+  ];
 
-    const FIXED_PLAYERS = ["NUPUR", "PUNNU CHAMAR", "GANSHU", "GAGAN", "ISHANI"];
+  const DEFAULT_PLAYERS = [
+    { name: "PUNNU CHAMAR", prob: 25 },
+    { name: "GANSHU", prob: 25 },
+    { name: "NUPUR", prob: 25 },
+    { name: "GAGAN", prob: 25 }
+  ];
 
-    const FACE_ROTATIONS = {
-      1: "rotateX(0deg) rotateY(0deg)",
-      2: "rotateX(0deg) rotateY(-90deg)",
-      3: "rotateX(0deg) rotateY(-180deg)",
-      4: "rotateX(0deg) rotateY(90deg)",
-      5: "rotateX(-90deg) rotateY(0deg)",
-      6: "rotateX(90deg) rotateY(0deg)"
-    };
+  const STORAGE_KEY = "ultimate_td_state_v1";
 
-    // DOM Elements
-    const totalSpinsEl = document.getElementById("total-spins");
-    const soundToggleBtn = document.getElementById("sound-toggle");
-    const resetGameBtn = document.getElementById("reset-game-btn");
-    const activePlayerEl = document.getElementById("active-player-name");
-    const stepIndicatorEl = document.getElementById("step-indicator");
+  const defaultState = () => ({
+    gamePassword: "punnuchamar",
+    adminPassword: "adminchamar",
+    dareChance: 50,
+    truthChance: 50,
+    dareTimerSec: 60,
+    soundEnabled: true,
+    players: JSON.parse(JSON.stringify(DEFAULT_PLAYERS)),
+    removedPlayers: [],
+    history: []
+  });
 
-    const spinnerAura = document.getElementById("spinner-aura");
-    const spinner3d = document.getElementById("spinner-3d");
-    const spinnerCard = document.getElementById("spinner-card");
-    const typeBadge = document.getElementById("type-badge");
-    const questionText = document.getElementById("question-text");
-    const questionMeta = document.getElementById("question-meta");
-    const progressTrack = document.getElementById("progress-track");
-    const progressFill = document.getElementById("progress-fill");
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return { ...defaultState(), ...parsed };
+    } catch {
+      return defaultState();
+    }
+  }
 
-    const spinWheelBtn = document.getElementById("spin-wheel-btn");
-    const completeBtn = document.getElementById("complete-btn");
-    const nextPlayerBtn = document.getElementById("next-player-btn");
-    const spinAgainBtn = document.getElementById("spin-again-btn");
+  let state = loadState();
+  let isAdminUnlocked = false;
+  let currentPlayer = null;
+  let lastSpin = null; // { player, type, question, timerDur, logged }
+  let isSpinning = false;
+  let isRolling = false;
+  let timerInterval = null;
+  let timerRemaining = state.dareTimerSec;
 
-    const historyCounterEl = document.getElementById("history-counter");
-    const historyListEl = document.getElementById("history-list");
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
 
-    const diceScene = document.getElementById("dice-scene");
-    const diceCube = document.getElementById("dice-cube");
-    const diceReadout = document.getElementById("dice-readout");
-    const rollDiceBtn = document.getElementById("roll-dice-btn");
+  /* =====================================
+     WEB AUDIO API SOUND ENGINE
+  ====================================== */
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
 
-    const modalBackdrop = document.getElementById("player-modal-backdrop");
-    const modalPlayerName = document.getElementById("modal-player-name");
-    const modalNote = document.getElementById("modal-note");
-    const modalContinueBtn = document.getElementById("modal-continue-btn");
+  function playTone(freq, dur, type = "sine", vol = 0.14, slideTo = null) {
+    if (!state.soundEnabled) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + dur);
+    }
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }
 
-    // Game State
-    let isRollingDice = false;
-    let isSpinningWheel = false;
-    let soundEnabled = true;
-    let selectedPlayer = null;
-    let currentResult = null;
-    let lastQuestionKey = null;
-    let totalSpins = 0;
-    let history = [];
-    let audioCtx = null;
-
-    // Web Audio API Synthesizer
-    function ensureAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
+  const SFX = {
+    click: () => playTone(620, 0.06, "triangle", 0.1),
+    tick: () => playTone(880 + Math.random()*160, 0.04, "square", 0.05),
+    dice: () => {
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => playTone(180 + Math.random()*260, 0.06, "triangle", 0.09), i * 110);
       }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-    }
+    },
+    stop: () => {
+      playTone(220, 0.25, "sawtooth", 0.14, 520);
+      setTimeout(() => playTone(660, 0.35, "triangle", 0.16, 440), 120);
+    },
+    popup: () => playTone(523, 0.18, "sine", 0.14, 784),
+    win: () => {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.22, "triangle", 0.15), i * 95));
+    },
+    timeout: () => {
+      [320, 260, 190].forEach((f, i) => setTimeout(() => playTone(f, 0.32, "sawtooth", 0.16), i * 180));
+    },
+    countdown: () => playTone(980, 0.09, "sine", 0.12)
+  };
 
-    function playClickSound() {
-      if (!soundEnabled) return;
-      ensureAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(560, now);
-      osc.frequency.exponentialRampToValueAtTime(240, now + 0.06);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.075);
-    }
+  /* =====================================
+     HELPERS: TOAST, MODAL, CONFETTI
+  ====================================== */
+  function showToast(msg) {
+    const old = document.querySelector(".toast");
+    if (old) old.remove();
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
 
-    function playDiceRollSound(durationSec = 1.05) {
-      if (!soundEnabled) return;
-      ensureAudio();
-      if (!audioCtx) return;
-      const ticks = 12;
-      for (let i = 0; i < ticks; i++) {
-        const t = audioCtx.currentTime + (i / ticks) * durationSec;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(220 + (i % 4) * 95, t);
-        osc.frequency.exponentialRampToValueAtTime(110, t + 0.04);
-        gain.gain.setValueAtTime(0.07, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-        osc.connect(gain).connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + 0.05);
-      }
-    }
+  function showModal(title, subtitle, color = "#ffd700") {
+    SFX.popup();
+    const m = document.getElementById("result-modal");
+    const t = document.getElementById("modal-title");
+    t.textContent = title;
+    t.style.color = color;
+    t.style.textShadow = `0 0 24px ${color}`;
+    document.getElementById("modal-subtitle").textContent = subtitle;
+    m.classList.remove("hidden");
+  }
+  document.getElementById("modal-close-btn").onclick = () => {
+    SFX.click();
+    document.getElementById("result-modal").classList.add("hidden");
+  };
 
-    function playMechanicalSpinSound(durationSec) {
-      if (!soundEnabled) return;
-      ensureAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(88, now);
-      osc.frequency.exponentialRampToValueAtTime(175, now + durationSec * 0.25);
-      osc.frequency.exponentialRampToValueAtTime(62, now + durationSec);
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(340, now);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.045, now + 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
-      osc.connect(filter).connect(gain).connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + durationSec + 0.04);
-    }
-
-    function playTickSound(progress) {
-      if (!soundEnabled) return;
-      ensureAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "square";
-      osc.frequency.setValueAtTime(720 - progress * 260, now);
-      osc.frequency.exponentialRampToValueAtTime(150, now + 0.03);
-      gain.gain.setValueAtTime(0.055, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.042);
-    }
-
-    function playDramaticStopSound() {
-      if (!soundEnabled) return;
-      ensureAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const chord = [196, 261.63, 329.63, 523.25];
-      chord.forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now + idx * 0.05);
-        gain.gain.setValueAtTime(0.14, now + idx * 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.52);
-        osc.connect(gain).connect(audioCtx.destination);
-        osc.start(now + idx * 0.05);
-        osc.stop(now + idx * 0.05 + 0.55);
-      });
-    }
-
-    function playPopSound() {
-      if (!soundEnabled) return;
-      ensureAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(260, now);
-      osc.frequency.exponentialRampToValueAtTime(820, now + 0.1);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.15);
-    }
-
-    // Confetti System
+  function launchConfetti() {
     const canvas = document.getElementById("confetti-canvas");
     const ctx = canvas.getContext("2d");
-    let particles = [];
-    let confettiRaf = null;
-
-    function resizeConfetti() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resizeConfetti);
-    resizeConfetti();
-
-    function spawnConfetti(type) {
-      const palette = type === "DARE"
-        ? ["#ff1e56", "#ff6a00", "#ff2bd6", "#ffd166", "#ffffff"]
-        : ["#00d9ff", "#6c63ff", "#a855f7", "#b8f4ff", "#ffffff"];
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight * 0.42;
-
-      for (let i = 0; i < 95; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 3.5 + Math.random() * 10.5;
-        particles.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 4.5,
-          w: 6 + Math.random() * 7,
-          h: 4 + Math.random() * 5,
-          color: palette[Math.floor(Math.random() * palette.length)],
-          rot: Math.random() * 360,
-          vr: (Math.random() - 0.5) * 14,
-          alpha: 1,
-          decay: 0.008 + Math.random() * 0.011
-        });
-      }
-      if (!confettiRaf) loopConfetti();
-    }
-
-    function loopConfetti() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const pieces = Array.from({ length: 120 }, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 140,
+      r: 4 + Math.random() * 6,
+      d: 2 + Math.random() * 5,
+      c: ["#ff2a85", "#00e5ff", "#ffd700", "#00ff9d", "#b026ff"][Math.floor(Math.random() * 5)],
+      t: Math.random() * 10
+    }));
+    let frame = 0;
+    function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles = particles.filter(p => p.alpha > 0);
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.24;
-        p.vx *= 0.99;
-        p.rot += p.vr;
-        p.alpha -= p.decay;
+      pieces.forEach(p => {
+        p.y += p.d;
+        p.x += Math.sin(frame / 10 + p.t) * 1.8;
+        ctx.fillStyle = p.c;
+        ctx.fillRect(p.x, p.y, p.r, p.r * 0.6);
+      });
+      frame++;
+      if (frame < 160) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    draw();
+  }
 
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate((p.rot * Math.PI) / 180);
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        ctx.restore();
-      }
-      if (particles.length > 0) {
-        confettiRaf = requestAnimationFrame(loopConfetti);
+  /* =====================================
+     AMBIENT NEON PARTICLES
+  ====================================== */
+  (function initParticles() {
+    const c = document.getElementById("particles-canvas");
+    const ctx = c.getContext("2d");
+    let w, h;
+    function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+    resize();
+    window.addEventListener("resize", resize);
+    const pts = Array.from({ length: 34 }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: 1 + Math.random() * 2.2,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      col: ["rgba(255,42,133,0.45)", "rgba(0,229,255,0.45)", "rgba(176,38,255,0.45)"][Math.floor(Math.random()*3)]
+    }));
+    function loop() {
+      ctx.clearRect(0, 0, w, h);
+      pts.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.col;
+        ctx.fill();
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+
+  /* =====================================
+     SCREEN NAVIGATION
+  ====================================== */
+  const screens = ["welcome-screen", "password-screen", "admin-login-screen", "dashboard-screen"];
+  function showScreen(id) {
+    screens.forEach(s => document.getElementById(s).classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+    document.querySelectorAll(".tab-section").forEach(t => t.classList.toggle("active", t.id === tabId));
+    if (tabId === "history-tab") renderHistory();
+    if (tabId === "admin-tab") renderAdminPanel();
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => { SFX.click(); switchTab(btn.dataset.tab); });
+  });
+
+  // Welcome -> Password
+  document.getElementById("welcome-enter-btn").onclick = () => {
+    ensureAudio(); SFX.click();
+    showScreen("password-screen");
+  };
+
+  // Show/Hide password toggles
+  function bindToggle(btnId, inputId) {
+    document.getElementById(btnId).onclick = () => {
+      const inp = document.getElementById(inputId);
+      inp.type = inp.type === "password" ? "text" : "password";
+    };
+  }
+  bindToggle("toggle-game-pw", "game-pw-input");
+  bindToggle("toggle-admin-pw", "admin-pw-input");
+
+  // Game Password Check
+  document.getElementById("game-pw-submit").onclick = () => {
+    ensureAudio();
+    const val = document.getElementById("game-pw-input").value.trim();
+    const msg = document.getElementById("game-pw-msg");
+    const card = document.getElementById("pw-card");
+    if (val === state.gamePassword) {
+      SFX.win();
+      msg.style.color = "var(--neon-green)";
+      msg.textContent = "UNLOCKED! Welcome to the party 🔥";
+      card.classList.add("unlock-pop");
+      setTimeout(() => {
+        card.classList.remove("unlock-pop");
+        document.getElementById("game-pw-input").value = "";
+        msg.textContent = "";
+        renderAllUI();
+        showScreen("dashboard-screen");
+      }, 550);
+    } else {
+      SFX.timeout();
+      msg.style.color = "var(--neon-red)";
+      msg.textContent = "Wrong password! Try again.";
+      card.classList.remove("shake");
+      void card.offsetWidth;
+      card.classList.add("shake");
+    }
+  };
+
+  document.getElementById("game-pw-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") document.getElementById("game-pw-submit").click();
+  });
+
+  // Admin Login Navigation
+  document.getElementById("open-admin-login-btn").onclick = () => { SFX.click(); showScreen("admin-login-screen"); };
+  document.getElementById("inline-admin-unlock-btn").onclick = () => { SFX.click(); showScreen("admin-login-screen"); };
+  document.getElementById("back-to-pw-btn").onclick = () => { SFX.click(); showScreen("password-screen"); };
+
+  document.getElementById("admin-pw-submit").onclick = () => {
+    ensureAudio();
+    const val = document.getElementById("admin-pw-input").value.trim();
+    const msg = document.getElementById("admin-pw-msg");
+    const card = document.getElementById("admin-login-card");
+    if (val === state.adminPassword) {
+      SFX.win();
+      isAdminUnlocked = true;
+      msg.textContent = "";
+      document.getElementById("admin-pw-input").value = "";
+      renderAllUI();
+      showScreen("dashboard-screen");
+      switchTab("admin-tab");
+      showToast("Admin Panel Unlocked 🛡️");
+    } else {
+      SFX.timeout();
+      msg.style.color = "var(--neon-red)";
+      msg.textContent = "Invalid Admin Password!";
+      card.classList.remove("shake");
+      void card.offsetWidth;
+      card.classList.add("shake");
+    }
+  };
+
+  document.getElementById("admin-pw-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") document.getElementById("admin-pw-submit").click();
+  });
+
+  // Sound toggle
+  function updateSoundUI() {
+    const label = state.soundEnabled ? "🔊 SOUND ON" : "🔇 SOUND OFF";
+    document.getElementById("sound-toggle-btn").textContent = label;
+    document.getElementById("settings-sound-btn").textContent = label;
+  }
+  function toggleSound() {
+    state.soundEnabled = !state.soundEnabled;
+    saveState();
+    updateSoundUI();
+    if (state.soundEnabled) SFX.click();
+  }
+  document.getElementById("sound-toggle-btn").onclick = toggleSound;
+  document.getElementById("settings-sound-btn").onclick = toggleSound;
+  document.getElementById("lock-game-btn").onclick = () => { SFX.click(); showScreen("password-screen"); };
+
+  /* =====================================
+     PROBABILITY & PLAYER SELECTION
+  ====================================== */
+  function pickRandomPlayer() {
+    if (!state.players.length) return "PLAYER";
+    const total = state.players.reduce((s, p) => s + Math.max(0, Number(p.prob) || 0), 0);
+    if (total <= 0) {
+      return state.players[Math.floor(Math.random() * state.players.length)].name;
+    }
+    let r = Math.random() * total;
+    for (const p of state.players) {
+      const w = Math.max(0, Number(p.prob) || 0);
+      if (r < w) return p.name;
+      r -= w;
+    }
+    return state.players[state.players.length - 1].name;
+  }
+
+  function pickTruthOrDare() {
+    const roll = Math.random() * 100;
+    return roll < state.dareChance ? "DARE" : "TRUTH";
+  }
+
+  /* =====================================
+     3D RECTANGULAR SPINNER LOGIC
+  ====================================== */
+  function startSpinner() {
+    if (isSpinning) return;
+    isSpinning = true;
+    stopTimer();
+
+    const box = document.getElementById("spinner-box");
+    const typeEl = document.getElementById("spinner-type-label");
+    const qEl = document.getElementById("spinner-question-text");
+    const pTag = document.getElementById("spinner-player-tag");
+    const actRow = document.getElementById("result-actions");
+    const timerPanel = document.getElementById("dare-timer-panel");
+
+    actRow.classList.add("hidden");
+    timerPanel.classList.add("hidden");
+    box.classList.remove("type-truth", "type-dare");
+
+    const playerName = currentPlayer || (state.players[0]?.name || "PLAYER");
+    pTag.textContent = `PLAYER: ${playerName}`;
+
+    let steps = 0;
+    const totalSteps = 26;
+    let delay = 55;
+    let angle = 0;
+
+    function tick() {
+      steps++;
+      angle += 180;
+      const isFakeDare = Math.random() < 0.5;
+      typeEl.textContent = isFakeDare ? "DARE 🔥" : "TRUTH 💎";
+      typeEl.style.color = isFakeDare ? "#ff4d9e" : "#00e5ff";
+      const pool = isFakeDare ? DEFAULT_DARES : DEFAULT_TRUTHS;
+      qEl.textContent = pool[Math.floor(Math.random() * pool.length)];
+
+      box.style.transform = `rotateX(${Math.sin(steps) * 14}deg) rotateY(${Math.cos(steps) * 10}deg) scale(1.02)`;
+      SFX.tick();
+
+      if (steps < totalSteps) {
+        delay = Math.round(delay * 1.11);
+        setTimeout(tick, delay);
       } else {
-        confettiRaf = null;
+        // Final selection using REAL configured probabilities
+        const finalType = pickTruthOrDare();
+        const finalPool = finalType === "DARE" ? DEFAULT_DARES : DEFAULT_TRUTHS;
+        const finalQ = finalPool[Math.floor(Math.random() * finalPool.length)];
+
+        box.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
+        box.classList.add(finalType === "DARE" ? "type-dare" : "type-truth");
+        typeEl.textContent = finalType === "DARE" ? "🔥 DARE 🔥" : "💎 TRUTH 💎";
+        typeEl.style.color = finalType === "DARE" ? "#ff4d9e" : "#00e5ff";
+        qEl.textContent = finalQ;
+
+        lastSpin = {
+          player: playerName,
+          type: finalType,
+          question: finalQ,
+          timerDur: finalType === "DARE" ? state.dareTimerSec : 0,
+          logged: false
+        };
+
+        SFX.stop();
+        actRow.classList.remove("hidden");
+        if (finalType === "DARE") {
+          timerRemaining = state.dareTimerSec;
+          updateTimerDisplay();
+          timerPanel.classList.remove("hidden");
+        }
+        isSpinning = false;
       }
     }
+    tick();
+  }
 
-    // Probability & No-Repeat Picker (DARE = 65%, TRUTH = 35%)
-    function pickTruthOrDare() {
-      const roll = Math.random();
-      const type = roll < 0.65 ? "DARE" : "TRUTH";
-      const list = type === "DARE" ? DARES : TRUTHS;
+  document.getElementById("spin-now-btn").onclick = () => { ensureAudio(); SFX.click(); startSpinner(); };
+  document.getElementById("manual-spin-from-dice-btn").onclick = () => {
+    ensureAudio(); SFX.click();
+    switchTab("game-tab");
+    startSpinner();
+  };
 
-      let candidates = list.map((text, idx) => ({
-        key: `${type}-${idx}`,
-        type,
-        text
-      }));
-
-      if (lastQuestionKey && candidates.length > 1) {
-        candidates = candidates.filter(c => c.key !== lastQuestionKey);
-      }
-
-      return candidates[Math.floor(Math.random() * candidates.length)];
+  /* =====================================
+     3D DICE LOGIC
+  ====================================== */
+  function rollDice(autoSwitchToGame = true) {
+    if (isRolling || isSpinning) return;
+    if (!state.players.length) {
+      showToast("Add at least one player in Admin!");
+      return;
     }
+    isRolling = true;
+    SFX.dice();
 
-    function applyTheme(type) {
-      spinnerCard.classList.remove("mode-truth", "mode-dare");
-      spinnerAura.classList.remove("mode-truth", "mode-dare");
-      typeBadge.classList.remove("truth", "dare");
+    const cube = document.getElementById("dice-cube");
+    const rx = (2 + Math.floor(Math.random() * 4)) * 360 + Math.floor(Math.random() * 4) * 90;
+    const ry = (2 + Math.floor(Math.random() * 4)) * 360 + Math.floor(Math.random() * 4) * 90;
+    cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
 
-      if (type === "DARE") {
-        spinnerCard.classList.add("mode-dare");
-        spinnerAura.classList.add("mode-dare");
-        typeBadge.classList.add("dare");
-        typeBadge.textContent = "🔥 DARE (65%)";
-      } else if (type === "TRUTH") {
-        spinnerCard.classList.add("mode-truth");
-        spinnerAura.classList.add("mode-truth");
-        typeBadge.classList.add("truth");
-        typeBadge.textContent = "💎 TRUTH (35%)";
-      } else {
-        typeBadge.textContent = "AWAITING SPIN";
+    setTimeout(() => {
+      const winner = pickRandomPlayer();
+      currentPlayer = winner;
+      document.getElementById("dice-selected-name").textContent = winner;
+      document.getElementById("dashboard-current-player").textContent = winner;
+      document.getElementById("spinner-player-tag").textContent = `PLAYER: ${winner}`;
+
+      showModal("🎯 PLAYER SELECTED", winner, "#ffd700");
+      isRolling = false;
+
+      // WAIT EXACTLY 1 SECOND then auto-start rectangular spinner
+      setTimeout(() => {
+        document.getElementById("result-modal").classList.add("hidden");
+        if (autoSwitchToGame) switchTab("game-tab");
+        startSpinner();
+      }, 1000);
+    }, 1500);
+  }
+
+  document.getElementById("roll-dice-btn").onclick = () => { ensureAudio(); rollDice(true); };
+  document.getElementById("dice-cube").onclick = () => { ensureAudio(); rollDice(true); };
+  document.getElementById("quick-roll-dice-btn").onclick = () => {
+    ensureAudio();
+    switchTab("dice-tab");
+    rollDice(true);
+  };
+
+  /* =====================================
+     DARE TIMER SYSTEM
+  ====================================== */
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, "0");
+    const s = (sec % 60).toString().padStart(2, "0");
+    return `${m}:${s}`;
+  }
+  function updateTimerDisplay() {
+    const el = document.getElementById("timer-display");
+    el.textContent = formatTime(timerRemaining);
+    el.classList.toggle("urgent", timerRemaining <= 5 && timerRemaining > 0);
+  }
+  function stopTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  }
+  function startTimer() {
+    if (timerInterval) return;
+    if (timerRemaining <= 0) timerRemaining = state.dareTimerSec;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      timerRemaining--;
+      updateTimerDisplay();
+      if (timerRemaining <= 5 && timerRemaining > 0) SFX.countdown();
+      if (timerRemaining <= 0) {
+        stopTimer();
+        SFX.timeout();
+        showModal("TIME UP!", "GAME OVER 😂", "#ff2e4c");
+        recordResult("Time Up");
       }
+    }, 1000);
+  }
+
+  document.getElementById("timer-start-btn").onclick = () => { ensureAudio(); SFX.click(); startTimer(); };
+  document.getElementById("timer-pause-btn").onclick = () => { SFX.click(); stopTimer(); };
+  document.getElementById("timer-resume-btn").onclick = () => { ensureAudio(); SFX.click(); startTimer(); };
+  document.getElementById("timer-reset-btn").onclick = () => {
+    SFX.click(); stopTimer(); timerRemaining = state.dareTimerSec; updateTimerDisplay();
+  };
+
+  function recordResult(resultLabel) {
+    if (!lastSpin || lastSpin.logged) return;
+    lastSpin.logged = true;
+    state.history.unshift({
+      player: lastSpin.player,
+      type: lastSpin.type,
+      question: lastSpin.question,
+      time: new Date().toLocaleString(),
+      timerDur: lastSpin.timerDur ? `${lastSpin.timerDur}s` : "—",
+      result: resultLabel
+    });
+    if (state.history.length > 20) state.history = state.history.slice(0, 20);
+    saveState();
+    renderHistory();
+  }
+
+  document.getElementById("mark-completed-btn").onclick = () => {
+    stopTimer();
+    SFX.win();
+    launchConfetti();
+    showModal("DARE COMPLETED!", "WINNER! 🏆", "#00ff9d");
+    recordResult("Completed");
+    document.getElementById("result-actions").classList.add("hidden");
+  };
+
+  document.getElementById("mark-skipped-btn").onclick = () => {
+    stopTimer();
+    SFX.click();
+    showToast("Challenge Skipped");
+    recordResult("Skipped");
+    document.getElementById("result-actions").classList.add("hidden");
+  };
+
+  /* =====================================
+     HISTORY RENDERING
+  ====================================== */
+  function renderHistory() {
+    const list = document.getElementById("history-list");
+    if (!state.history.length) {
+      list.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:24px;">No spins recorded yet. Start playing!</div>`;
+      return;
     }
-
-    function syncControls() {
-      const busy = isRollingDice || isSpinningWheel;
-      rollDiceBtn.disabled = busy;
-      spinWheelBtn.disabled = busy;
-      resetGameBtn.disabled = busy;
-
-      const hasResult = Boolean(currentResult) && !busy;
-      completeBtn.disabled = !hasResult;
-      nextPlayerBtn.disabled = !hasResult;
-      spinAgainBtn.disabled = !hasResult;
-    }
-
-    function renderHistory() {
-      historyCounterEl.textContent = `${history.length} / 5`;
-      if (history.length === 0) {
-        historyListEl.innerHTML = '<div class="history-empty">No spins recorded yet.</div>';
-        return;
-      }
-      historyListEl.innerHTML = history.map(entry => `
-        <div class="history-row">
-          <span class="h-badge ${entry.type.toLowerCase()}">${entry.type}</span>
-          <span class="h-player">${entry.player}</span>
-          <span>${entry.text}</span>
+    list.innerHTML = state.history.map(item => {
+      const typeBadge = item.type === "DARE" ? "badge-dare" : "badge-truth";
+      const resBadge = item.result === "Completed" ? "badge-green" : item.result === "Time Up" ? "badge-red" : "badge-gold";
+      return `
+        <div class="history-item">
+          <div class="history-top">
+            <div>
+              <strong style="color:var(--neon-gold);">${item.player}</strong>
+              <span class="badge ${typeBadge}" style="margin-left:8px;">${item.type}</span>
+            </div>
+            <span class="badge ${resBadge}">${item.result}</span>
+          </div>
+          <div style="font-size:0.94rem; line-height:1.4;">${item.question}</div>
+          <div class="history-meta">
+            <span>🕒 ${item.time}</span>
+            <span>⏱️ Timer: ${item.timerDur}</span>
+          </div>
         </div>
-      `).join("");
+      `;
+    }).join("");
+  }
+
+  document.getElementById("clear-history-btn").onclick = () => {
+    SFX.click();
+    state.history = [];
+    saveState();
+    renderHistory();
+    showToast("History cleared!");
+  };
+
+  /* =====================================
+     SETTINGS & ADMIN CONTROLS
+  ====================================== */
+  const timerSelect = document.getElementById("settings-timer-select");
+  const customWrap = document.getElementById("settings-custom-timer-wrap");
+  const customInput = document.getElementById("settings-custom-timer-input");
+
+  function syncTimerSettingsUI() {
+    const presetVals = ["15", "30", "60", "120", "300"];
+    const cur = String(state.dareTimerSec);
+    if (presetVals.includes(cur)) {
+      timerSelect.value = cur;
+      customWrap.classList.add("hidden");
+    } else {
+      timerSelect.value = "custom";
+      customWrap.classList.remove("hidden");
+      customInput.value = state.dareTimerSec;
     }
-
-    function openPlayerModal(playerName, wasRandomFace) {
-      modalPlayerName.textContent = playerName;
-      modalNote.textContent = wasRandomFace
-        ? "Dice landed on RANDOM — a player was chosen for you!"
-        : "Selected by the 3D corner dice. Ready for Truth or Dare!";
-      modalBackdrop.classList.add("open");
+  }
+  timerSelect.onchange = () => {
+    if (timerSelect.value === "custom") {
+      customWrap.classList.remove("hidden");
+    } else {
+      customWrap.classList.add("hidden");
+      state.dareTimerSec = Number(timerSelect.value);
+      timerRemaining = state.dareTimerSec;
+      saveState();
+      updateTimerDisplay();
+      showToast(`Dare timer set to ${state.dareTimerSec}s`);
     }
+  };
+  customInput.onchange = () => {
+    const val = Math.max(5, Math.min(1800, Number(customInput.value) || 60));
+    state.dareTimerSec = val;
+    timerRemaining = val;
+    saveState();
+    updateTimerDisplay();
+    showToast(`Custom timer set to ${val}s`);
+  };
 
-    function closePlayerModal() {
-      playClickSound();
-      modalBackdrop.classList.remove("open");
-    }
+  // Admin Probability Sliders
+  const dareSlider = document.getElementById("dare-chance-slider");
+  const truthSlider = document.getElementById("truth-chance-slider");
 
-    // STEP 1-3: Roll 3D Dice
-    function rollDice() {
-      if (isRollingDice || isSpinningWheel) return;
-      isRollingDice = true;
-      playClickSound();
-      syncControls();
+  function updateProbUI() {
+    dareSlider.value = state.dareChance;
+    truthSlider.value = state.truthChance;
+    document.getElementById("dare-chance-val").textContent = `${state.dareChance}%`;
+    document.getElementById("truth-chance-val").textContent = `${state.truthChance}%`;
+    document.getElementById("active-prob-badge").textContent = `DARE ${state.dareChance}% | TRUTH ${state.truthChance}%`;
+  }
+  dareSlider.oninput = () => {
+    state.dareChance = Number(dareSlider.value);
+    state.truthChance = 100 - state.dareChance;
+    saveState(); updateProbUI();
+  };
+  truthSlider.oninput = () => {
+    state.truthChance = Number(truthSlider.value);
+    state.dareChance = 100 - state.truthChance;
+    saveState(); updateProbUI();
+  };
+  document.getElementById("reset-prob-btn").onclick = () => {
+    SFX.click();
+    state.dareChance = 50; state.truthChance = 50;
+    saveState(); updateProbUI();
+    showToast("Reset to 50% / 50%");
+  };
 
-      const rollDurationMs = 1100;
-      playDiceRollSound(rollDurationMs / 1000);
+  // Player Management
+  function normalizePlayers() {
+    if (!state.players.length) return;
+    const each = Math.floor(100 / state.players.length);
+    let rem = 100 - each * state.players.length;
+    state.players.forEach((p, idx) => {
+      p.prob = each + (idx === 0 ? rem : 0);
+    });
+    saveState();
+  }
 
-      diceCube.classList.add("rolling");
-      diceReadout.textContent = "ROLLING...";
-      stepIndicatorEl.textContent = "STEP 2: ROLLING DICE";
+  function renderAdminPlayers() {
+    const wrap = document.getElementById("admin-players-list");
+    wrap.innerHTML = state.players.map((p, i) => `
+      <div class="player-row">
+        <input type="text" class="text-input" value="${p.name}" data-pidx="${i}" data-field="name">
+        <input type="number" min="0" max="100" class="text-input" value="${p.prob}" data-pidx="${i}" data-field="prob" title="Selection %">
+        <button class="btn btn-red btn-sm" data-remove="${i}">✕</button>
+      </div>
+    `).join("");
 
-      setTimeout(() => {
-        const rolledFace = DICE_FACES_DATA[Math.floor(Math.random() * DICE_FACES_DATA.length)];
-        const resolvedPlayer = rolledFace.isRandom
-          ? FIXED_PLAYERS[Math.floor(Math.random() * FIXED_PLAYERS.length)]
-          : rolledFace.label;
-
-        diceCube.classList.remove("rolling");
-        diceCube.style.transform = FACE_ROTATIONS[rolledFace.face];
-
-        selectedPlayer = resolvedPlayer;
-        activePlayerEl.textContent = resolvedPlayer;
-        diceReadout.textContent = rolledFace.isRandom
-          ? `RANDOM → ${resolvedPlayer}`
-          : `${rolledFace.face}: ${resolvedPlayer}`;
-
-        stepIndicatorEl.textContent = "STEP 4: SPIN WHEEL";
-        questionMeta.textContent = `Selected Player: ${resolvedPlayer} • Ready to spin`;
-
-        isRollingDice = false;
-        syncControls();
-        playPopSound();
-        openPlayerModal(resolvedPlayer, rolledFace.isRandom);
-      }, rollDurationMs);
-    }
-
-    // STEP 4-8: Spin 3D Rectangular Wheel
-    function spinWheel() {
-      if (isSpinningWheel || isRollingDice) return;
-
-      if (!selectedPlayer) {
-        selectedPlayer = FIXED_PLAYERS[Math.floor(Math.random() * FIXED_PLAYERS.length)];
-        activePlayerEl.textContent = selectedPlayer;
-      }
-
-      isSpinningWheel = true;
-      currentResult = null;
-      playClickSound();
-      syncControls();
-
-      const finalPick = pickTruthOrDare();
-      const durationMs = 3800;
-      playMechanicalSpinSound(durationMs / 1000);
-
-      progressTrack.classList.add("active");
-      progressFill.style.width = "0%";
-      spinnerCard.classList.remove("win-pop");
-      stepIndicatorEl.textContent = "STEP 6: SPINNING...";
-      questionMeta.textContent = `Player: ${selectedPlayer} • Calculating 65% Dare / 35% Truth...`;
-
-      const start = performance.now();
-      let lastSwap = 0;
-
-      function easeOutCubic(t) {
-        return 1 - Math.pow(1 - t, 3);
-      }
-
-      function tick(now) {
-        const elapsed = now - start;
-        const p = Math.min(elapsed / durationMs, 1);
-        const eased = easeOutCubic(p);
-
-        const rotX = (1 - eased) * 2160;
-        const tiltY = Math.sin(p * Math.PI * 10) * (1 - p) * 14;
-        const scale = 0.96 + 0.04 * Math.sin(p * Math.PI);
-
-        spinner3d.style.transform = `rotateX(${rotX}deg) rotateY(${tiltY}deg) scale(${scale})`;
-        progressFill.style.width = `${Math.round(p * 100)}%`;
-
-        const swapDelay = 55 + Math.pow(p, 2.3) * 340;
-        if (now - lastSwap >= swapDelay && p < 0.98) {
-          lastSwap = now;
-          const previewType = Math.random() < 0.65 ? "DARE" : "TRUTH";
-          const previewPool = previewType === "DARE" ? DARES : TRUTHS;
-          const previewText = previewPool[Math.floor(Math.random() * previewPool.length)];
-          applyTheme(previewType);
-          questionText.textContent = previewText;
-          playTickSound(p);
-        }
-
-        if (p < 1) {
-          requestAnimationFrame(tick);
+    wrap.querySelectorAll("input").forEach(inp => {
+      inp.onchange = () => {
+        const idx = Number(inp.dataset.pidx);
+        const field = inp.dataset.field;
+        if (field === "name") {
+          state.players[idx].name = inp.value.trim().toUpperCase() || `PLAYER ${idx+1}`;
         } else {
-          finalizeSpin(finalPick);
+          state.players[idx].prob = Math.max(0, Math.min(100, Number(inp.value) || 0));
         }
-      }
-
-      requestAnimationFrame(tick);
-    }
-
-    function finalizeSpin(pick) {
-      spinner3d.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
-      progressFill.style.width = "100%";
-
-      currentResult = {
-        player: selectedPlayer,
-        type: pick.type,
-        text: pick.text
+        saveState();
+        renderPlayerPills();
       };
-      lastQuestionKey = pick.key;
-
-      applyTheme(pick.type);
-      questionText.textContent = pick.text;
-      questionMeta.textContent = `Player: ${selectedPlayer} • ${pick.type} Selected`;
-      stepIndicatorEl.textContent = "STEP 8: RESULT READY";
-
-      spinnerCard.classList.add("win-pop");
-      playPopSound();
-      playDramaticStopSound();
-      spawnConfetti(pick.type);
-
-      totalSpins += 1;
-      totalSpinsEl.textContent = totalSpins;
-
-      history.unshift(currentResult);
-      if (history.length > 5) history.pop();
-      renderHistory();
-
-      setTimeout(() => {
-        progressTrack.classList.remove("active");
-        progressFill.style.width = "0%";
-      }, 450);
-
-      isSpinningWheel = false;
-      syncControls();
-    }
-
-    function handleComplete() {
-      if (!currentResult || isSpinningWheel || isRollingDice) return;
-      playPopSound();
-      spawnConfetti(currentResult.type);
-      questionMeta.textContent = `✓ ${currentResult.player} COMPLETED ${currentResult.type}! Click NEXT PLAYER.`;
-      completeBtn.disabled = true;
-    }
-
-    function handleNextPlayer() {
-      if (isSpinningWheel || isRollingDice) return;
-      playClickSound();
-      currentResult = null;
-      selectedPlayer = null;
-      activePlayerEl.textContent = "ROLL DICE TO SELECT";
-      stepIndicatorEl.textContent = "STEP 1: ROLL DICE";
-      applyTheme(null);
-      questionText.textContent = "Roll the 3D corner dice to choose the next player.";
-      questionMeta.textContent = "20 Truths • 7 Dares • No Consecutive Repeats";
-      diceReadout.textContent = "ROLL FOR NEXT";
-      syncControls();
-      rollDice();
-    }
-
-    function resetGame() {
-      if (isSpinningWheel || isRollingDice) return;
-      playClickSound();
-      selectedPlayer = null;
-      currentResult = null;
-      lastQuestionKey = null;
-      totalSpins = 0;
-      history = [];
-
-      totalSpinsEl.textContent = "0";
-      activePlayerEl.textContent = "ROLL DICE TO SELECT";
-      stepIndicatorEl.textContent = "STEP 1: ROLL DICE";
-      diceReadout.textContent = "3D DICE READY";
-      diceCube.style.transform = "rotateX(-18deg) rotateY(24deg)";
-      spinner3d.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)";
-
-      applyTheme(null);
-      questionText.textContent = "Roll the 3D corner dice to choose a player, then hit SPIN THE WHEEL.";
-      questionMeta.textContent = "20 Truths • 7 Dares • No Consecutive Repeats";
-      renderHistory();
-      syncControls();
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      soundToggleBtn.textContent = soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
-      soundToggleBtn.classList.toggle("muted", !soundEnabled);
-      if (soundEnabled) playClickSound();
-    }
-
-    // Bind Events
-    rollDiceBtn.addEventListener("click", rollDice);
-    diceScene.addEventListener("click", rollDice);
-    modalContinueBtn.addEventListener("click", () => {
-      closePlayerModal();
-      spinWheel();
-    });
-    modalBackdrop.addEventListener("click", (e) => {
-      if (e.target === modalBackdrop) closePlayerModal();
     });
 
-    spinWheelBtn.addEventListener("click", spinWheel);
-    spinAgainBtn.addEventListener("click", spinWheel);
-    completeBtn.addEventListener("click", handleComplete);
-    nextPlayerBtn.addEventListener("click", handleNextPlayer);
-    resetGameBtn.addEventListener("click", resetGame);
-    soundToggleBtn.addEventListener("click", toggleSound);
+    wrap.querySelectorAll("button[data-remove]").forEach(btn => {
+      btn.onclick = () => {
+        SFX.click();
+        const idx = Number(btn.dataset.remove);
+        const [removed] = state.players.splice(idx, 1);
+        state.removedPlayers.push(removed.name);
+        normalizePlayers();
+        renderAdminPlayers();
+        renderPlayerPills();
+        showToast(`${removed.name} removed`);
+      };
+    });
 
-    syncControls();
-  </script>
+    const remWrap = document.getElementById("removed-players-wrap");
+    const remList = document.getElementById("removed-players-list");
+    if (state.removedPlayers.length) {
+      remWrap.classList.remove("hidden");
+      remList.innerHTML = state.removedPlayers.map((name, i) => `
+        <button class="btn btn-ghost btn-sm" data-restore="${i}">+ ${name}</button>
+      `).join("");
+      remList.querySelectorAll("button[data-restore]").forEach(btn => {
+        btn.onclick = () => {
+          SFX.click();
+          const idx = Number(btn.dataset.restore);
+          const [name] = state.removedPlayers.splice(idx, 1);
+          state.players.push({ name, prob: 20 });
+          normalizePlayers();
+          renderAdminPlayers();
+          renderPlayerPills();
+          showToast(`${name} restored`);
+        };
+      });
+    } else {
+      remWrap.classList.add("hidden");
+    }
+  }
+
+  document.getElementById("add-player-btn").onclick = () => {
+    SFX.click();
+    const inp = document.getElementById("new-player-name");
+    const name = inp.value.trim().toUpperCase();
+    if (!name) return;
+    state.players.push({ name, prob: 20 });
+    inp.value = "";
+    normalizePlayers();
+    renderAdminPlayers();
+    renderPlayerPills();
+    showToast(`${name} added!`);
+  };
+
+  document.getElementById("normalize-players-btn").onclick = () => {
+    SFX.click(); normalizePlayers(); renderAdminPlayers(); renderPlayerPills(); showToast("Normalized to 100%");
+  };
+
+  document.getElementById("reset-players-btn").onclick = () => {
+    SFX.click();
+    state.players = JSON.parse(JSON.stringify(DEFAULT_PLAYERS));
+    state.removedPlayers = [];
+    saveState(); renderAdminPlayers(); renderPlayerPills(); showToast("Players reset to default");
+  };
+
+  document.getElementById("save-passwords-btn").onclick = () => {
+    SFX.click();
+    const gp = document.getElementById("new-game-pw").value.trim();
+    const ap = document.getElementById("new-admin-pw").value.trim();
+    if (gp) state.gamePassword = gp;
+    if (ap) state.adminPassword = ap;
+    document.getElementById("new-game-pw").value = "";
+    document.getElementById("new-admin-pw").value = "";
+    saveState();
+    showToast("Passwords saved to localStorage!");
+  };
+
+  function resetAllSettings() {
+    SFX.click();
+    state = defaultState();
+    saveState();
+    renderAllUI();
+    showToast("All settings reset to default!");
+  }
+  document.getElementById("admin-reset-all-btn").onclick = resetAllSettings;
+  document.getElementById("history-reset-game-btn").onclick = resetAllSettings;
+
+  function renderAdminPanel() {
+    document.getElementById("admin-locked-notice").classList.toggle("hidden", isAdminUnlocked);
+    document.getElementById("admin-panel-content").classList.toggle("hidden", !isAdminUnlocked);
+    if (isAdminUnlocked) {
+      updateProbUI();
+      renderAdminPlayers();
+    }
+  }
+
+  function renderPlayerPills() {
+    const wrap = document.getElementById("active-players-pills");
+    wrap.innerHTML = state.players.map(p =>
+      `<span class="badge badge-truth">${p.name} (${p.prob}%)</span>`
+    ).join("");
+    for (let i = 0; i < 4; i++) {
+      const df = document.getElementById(`df-${i}`);
+      if (df) df.textContent = (state.players[i]?.name || "PLAY").split(" ")[0];
+    }
+  }
+
+  function renderAllUI() {
+    updateSoundUI();
+    updateProbUI();
+    syncTimerSettingsUI();
+    renderPlayerPills();
+    renderHistory();
+    renderAdminPanel();
+  }
+
+  renderAllUI();
+})();
+</script>
 </body>
 </html>
